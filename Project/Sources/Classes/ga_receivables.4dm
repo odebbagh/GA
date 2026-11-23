@@ -448,6 +448,8 @@ Function checkVoid($payment : cs:C1710.CustomerPaymentEntity)->$errors : Collect
 			$errors.push("The payment is dated "+String:C10($payment.paymentDate)+", in a closed period (books closed up to "+String:C10(cs:C1710.ga_ledger.me.closingDate())+").")
 		: ($payment.unappliedAmount>0) && (This:C1470.customerCredit($payment.UUID_Customer; $payment.UUID)<0)
 			$errors.push("The credit this payment left was already used by another payment: void that one first.")
+		: (cs:C1710.ga_banking.me.depositLineOf($payment)#Null:C1517)
+			$errors.push("The payment was taken to the bank with deposit #"+String:C10(cs:C1710.ga_banking.me.depositLineOf($payment).deposit.number)+": void that deposit first (Make deposit), then the payment.")
 	End case
 
 

@@ -261,6 +261,21 @@
 					"borderStyle": "none",
 					"dataSourceTypeHint": "text",
 					"textAlign": "left"
+				},
+				"cp_depositInfo": {
+					"type": "input",
+					"top": 10,
+					"left": 1050,
+					"width": 360,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.depositText",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"stroke": "#006400",
+					"fontWeight": "bold"
 				}
 			}
 		},

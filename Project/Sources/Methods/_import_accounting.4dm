@@ -17,6 +17,8 @@
 //   _import_paymentTerms      the usual payment terms                            Phase 1a
 //   _import_customerAR        customers' terms, credit limit / hold, e-mail      Phase 1a
 //   _import_bankAccounts      bank details and the default bank on the accounts  Phase 1c / 4
+//   _import_bankDeposits      deposit numbers go on from legacy, deposits in
+//                             transit on the banks, slips never posted listed   Phase 1c
 //   _import_openingBalances   the opening entry (balances at the month end),
 //                             books locked on that date                          Phase 0
 //   _import_openReceivables   the legacy invoices customers still owe            Phase 1f
@@ -42,6 +44,7 @@ $steps.push({method: "_import_glAccounts"; needs: ["project:glAccounts_export.js
 $steps.push({method: "_import_paymentTerms"; needs: []; args: $auto})
 $steps.push({method: "_import_customerAR"; needs: ["project:customerAR_export.json"]; args: $auto})
 $steps.push({method: "_import_bankAccounts"; needs: ["project:bankAccounts_export.json"]; args: $auto})
+$steps.push({method: "_import_bankDeposits"; needs: ["project:bankDeposits_export.json"]; args: $auto})
 $steps.push({method: "_import_openingBalances"; needs: ["project:openingBalances_export.json"]; args: $auto})
 $steps.push({method: "_import_openReceivables"; needs: ["project:openingBalances_export.json"]; args: $auto})
 $steps.push({method: "_import_customerCredits"; needs: ["project:customerCredits_export.json"]; args: $auto})

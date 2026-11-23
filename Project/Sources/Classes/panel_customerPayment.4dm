@@ -6,8 +6,10 @@
 //   oldest first, pay in full, take the early payment discount, clear).
 // - Saved = posted: Save stays disabled while the payment has a problem; after the save,
 //   CustomerPaymentEntity writes the lines and the journal entry (ga_receivables.writePayment).
-// - Void payments, legacy credits and payments dated in a closed period are read-only
-//   (Form.notEditable). While read-only, the tab shows only the invoices the payment paid.
+// - Void payments, legacy credits, payments dated in a closed period and payments already in a
+//   deposit (BankDeposit) are read-only (Form.notEditable). While read-only, the tab shows only
+//   the invoices the payment paid. The header shows where the money is (cp_depositInfo:
+//   "Deposited on ... in ...", or "Waiting to be deposited").
 singleton Class constructor
 
 
@@ -133,6 +135,8 @@ Function updateTotals()
 				Form:C1466.cpHelp:="A credit the customer had in the legacy application on the start date. Use it with a new payment of 0, method \"Apply credit\"."
 			: ($payment.paymentStmp#0) && Not:C34(cs:C1710.ga_ledger.me.isOpen($payment.paymentDate))
 				Form:C1466.cpProblems:="Dated on or before the closing date ("+String:C10(cs:C1710.ga_ledger.me.closingDate())+"): the payment is locked."
+			: (cs:C1710.ga_banking.me.depositLineOf($payment)#Null:C1517)
+				Form:C1466.cpHelp:="The money of this payment was taken to the bank ("+$payment.depositText+"). To change or void the payment, void that deposit first (Make deposit)."
 		End case
 	End if
 

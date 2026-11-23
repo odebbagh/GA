@@ -45,7 +45,8 @@ Function run()->$report : Collection
 		New object:C1471("name"; "checkLedgerData"; "label"; "Ledger data: every journal entry balanced, accounts exist, accounts with the main roles"); \
 		New object:C1471("name"; "checkLedger"; "label"; "Ledger: post, balances, unbalanced entry refused, trial balance, closing date, void"); \
 		New object:C1471("name"; "checkInvoicePosting"; "label"; "Invoice posting: post, edit, unpost, void, not shipped / PO over refused"); \
-		New object:C1471("name"; "checkReceivePayment"; "label"; "Receive payment: discount, partial / full, credit kept and applied, void, refusals"))
+		New object:C1471("name"; "checkReceivePayment"; "label"; "Receive payment: discount, partial / full, credit kept and applied, void, refusals"); \
+		New object:C1471("name"; "checkBankDeposit"; "label"; "Make deposit and transfer: payments out of Undeposited funds, other money, fee, void, refusals"))
 	
 	For each ($check; $checks)
 		This:C1470.step:=""  // a check may name where it is, for the error line
@@ -1817,6 +1818,202 @@ Function _paymentTestWrite($payment : cs:C1710.CustomerPaymentEntity; $rows : Co
 		$problems.push("payment of "+String:C10($payment.amount)+" not written: "+$res.errors.join(" "))
 	End if
 
+
+	// Phase 1c: two checks received into Undeposited funds go to the bank with a deposit, plus
+	// other money and a bank fee; then the refusals, the void, a transfer between two banks.
+Function checkBankDeposit()->$r : Object
+	var $customer : cs.CustomerEntity
+	var $p1; $p2; $p3 : cs.CustomerPaymentEntity
+	var $d1; $d2 : cs.BankDepositEntity
+	var $t1 : cs.BankTransferEntity
+	var $bank1; $bank2; $undeposited; $account; $income : cs.GLAccountEntity
+	var $res; $check; $row; $fee; $other; $tb : Object
+	var $rows; $others; $problems; $ours : Collection
+	var $bk : cs.ga_banking
+	var $key; $words : Text
+	var $undepositedBefore : Real
+	var $i : Integer
+
+	ds.startTransaction()
+	This.inTransaction:=True
+	$problems:=New collection
+	$bk:=cs.ga_banking.me
+
+	This.step:="test records"
+	cs.ga_ledger.me.setClosingDate(!00-00-00!)
+	For each ($key; New collection("UndepositedFunds"; "DefaultCustomerAdvance"; "DefaultSales"; "DefaultBankFees"))
+		If (cs.ga_ledger.me.defaultAccount($key; "")=Null)
+			$account:=ds.GLAccount.new()
+			$account.glac:="ZZ"+$key
+			$account.fullAccountName:=$account.glac
+			$account.description:="ZZ demo check "+$key
+			Case of
+				: ($key="DefaultCustomerAdvance")
+					$account.accountType:="Other Current Liability"
+				: ($key="DefaultSales")
+					$account.accountType:="Income"
+				: ($key="DefaultBankFees")
+					$account.accountType:="Expense"
+				Else
+					$account.accountType:="Other Current Asset"
+			End case
+			$account.accountTypeCode:=cs.ga_ledger.me.typeCode($account.accountType)
+			$account.defaultKey:=$key
+			$account.UUID_Division:="0"*32
+			$res:=$account.save()
+		End if
+	End for each
+	For ($i; 1; 2)
+		$account:=ds.GLAccount.new()
+		$account.glac:="ZZBANK"+String($i)
+		$account.fullAccountName:=$account.glac
+		$account.description:="ZZ demo check bank "+String($i)
+		$account.accountType:="Bank"
+		$account.accountTypeCode:=cs.ga_ledger.me.typeCode("Bank")
+		$account.defaultKey:=""
+		$account.UUID_Division:="0"*32
+		$account.moreData:=New object("bank"; New object("bankName"; "ZZ Bank"; "accountNumber"; "000"+String($i)))
+		$res:=$account.save()
+		If ($i=1)
+			$bank1:=$account
+		Else
+			$bank2:=$account
+		End if
+	End for
+	$undeposited:=$bk.undepositedAccount()
+	$income:=cs.ga_ledger.me.defaultAccount("DefaultSales"; "")
+	$undepositedBefore:=cs.ga_ledger.me.accountBalance($undeposited; Current date; "")
+	$customer:=ds.Customer.new()
+	$customer.name:="ZZ demo check depositor"
+	$customer.code:="ZZDEP"
+	$res:=$customer.save()
+
+	This.step:="payments received"
+	// prepayments (no invoice): the money is kept as a credit of the customer, which is enough here
+	$p1:=This._paymentTestNew($customer; 400)
+	$p1.reference:="ZZ1001"
+	$res:=This._paymentTestWrite($p1; New collection; $problems)
+	$p2:=This._paymentTestNew($customer; 250)
+	$p2.reference:="ZZ1002"
+	$res:=This._paymentTestWrite($p2; New collection; $problems)
+	$p3:=This._paymentTestNew($customer; 100)
+	$p3.UUID_DepositAccount:=$bank1.UUID  // straight to the bank: never waiting
+	$res:=This._paymentTestWrite($p3; New collection; $problems)
+	$ours:=New collection($p1.UUID; $p2.UUID; $p3.UUID)
+	If ($bk.waitingPayments("").query("UUID in :1"; $ours).length#2)
+		$problems.push("waiting payments: "+String($bk.waitingPayments("").query("UUID in :1"; $ours).length)+" of ours instead of 2 (the one paid straight to a bank must not wait)")
+	End if
+
+	This.step:="deposit 1"
+	$d1:=ds.BankDeposit.new()
+	$d1.loadAfterCreation()
+	$d1.UUID_BankAccount:=$bank1.UUID
+	$rows:=$bk.paymentRows($d1; True)
+	For each ($row; $rows)
+		$row.selected:=($row.UUID_CustomerPayment=$p1.UUID) || ($row.UUID_CustomerPayment=$p2.UUID)
+	End for each
+	$fee:=$bk.newOtherRow(True)
+	$fee.amount:=-15
+	$other:=$bk.newOtherRow(False)
+	$other.UUID_GLAccount:=$income.UUID
+	$other.memo:="ZZ cash sale"
+	$other.amount:=50
+	$others:=New collection($fee; $other)
+	$check:=$bk.checkDeposit($d1; $rows; $others)
+	If (Not($check.success)) || ($check.totals.total#685)
+		$problems.push("deposit 1 refused or wrong total ("+String($check.totals.total)+" instead of 685): "+$check.errors.join(" "))
+	Else
+		$res:=$bk.writeDeposit($d1; $rows; $others)
+		If (Not($res.success))
+			$problems.push("deposit 1 not written: "+$res.errors.join(" "))
+		End if
+	End if
+	If (cs.ga_ledger.me.accountBalance($bank1; Current date; "")#785)
+		$problems.push("bank 1 holds "+String(cs.ga_ledger.me.accountBalance($bank1; Current date; ""))+" instead of 785 (100 paid straight + 685 deposited)")
+	End if
+	If (Round(cs.ga_ledger.me.accountBalance($undeposited; Current date; "")-$undepositedBefore; 2)#0)
+		$problems.push("Undeposited funds moved by "+String(cs.ga_ledger.me.accountBalance($undeposited; Current date; "")-$undepositedBefore)+" instead of 0 after the deposit")
+	End if
+	If ($p1.isEditable) || (Position("Deposited on"; $p1.depositText)#1) || (cs.ga_receivables.me.checkVoid($p1).length=0)
+		$problems.push("a deposited payment: editable "+String($p1.isEditable)+", text \""+$p1.depositText+"\", void allowed "+String(cs.ga_receivables.me.checkVoid($p1).length=0))
+	End if
+
+	This.step:="refusals"
+	$d2:=ds.BankDeposit.new()
+	$d2.loadAfterCreation()
+	$d2.UUID_BankAccount:=$bank1.UUID
+	$rows:=New collection(New object("UUID_CustomerPayment"; $p1.UUID; "selected"; True; "number"; $p1.number; "amount"; $p1.amount))
+	If ($bk.checkDeposit($d2; $rows; New collection).success)
+		$problems.push("a payment already deposited could be deposited again")
+	End if
+	If ($bk.checkDeposit($d2; New collection; New collection($bk.newOtherRow(True))).success)
+		$problems.push("a deposit with only a fee line of 0 was accepted")
+	End if
+	$fee:=$bk.newOtherRow(True)
+	$fee.amount:=-10
+	If ($bk.checkDeposit($d2; New collection; New collection($fee)).success)
+		$problems.push("a deposit with a negative total was accepted")
+	End if
+	If ($bk.paymentRows($d2; True).query("UUID_CustomerPayment = :1"; $p2.UUID).length#0)
+		$problems.push("payment 2, deposited, is still offered as waiting")
+	End if
+
+	This.step:="void deposit 1"
+	$res:=$bk.voidDeposit($d1)
+	If (Not($res.success)) || (cs.ga_ledger.me.accountBalance($bank1; Current date; "")#100) || ($bk.waitingPayments("").query("UUID = :1"; $p1.UUID).length#1) || (cs.ga_receivables.me.checkVoid($p1).length#0)
+		$problems.push("after voiding deposit 1: "+$res.errors.join(" ")+" bank 1 holds "+String(cs.ga_ledger.me.accountBalance($bank1; Current date; ""))+" (100 expected), payment 1 waiting "+String($bk.waitingPayments("").query("UUID = :1"; $p1.UUID).length=1)+", can be voided "+String(cs.ga_receivables.me.checkVoid($p1).length=0))
+	End if
+
+	This.step:="transfer"
+	$t1:=ds.BankTransfer.new()
+	$t1.loadAfterCreation()
+	$t1.UUID_FromAccount:=$bank1.UUID
+	$t1.UUID_ToAccount:=$bank1.UUID
+	$t1.amount:=60
+	If ($bk.checkTransfer($t1).success)
+		$problems.push("a transfer from a bank to itself was accepted")
+	End if
+	$t1.UUID_ToAccount:=$bank2.UUID
+	$check:=$bk.checkTransfer($t1)
+	If (Not($check.success))
+		$problems.push("transfer refused: "+$check.errors.join(" "))
+	Else
+		$res:=$bk.writeTransfer($t1)
+		If (Not($res.success)) || (cs.ga_ledger.me.accountBalance($bank1; Current date; "")#40) || (cs.ga_ledger.me.accountBalance($bank2; Current date; "")#60)
+			$problems.push("after the transfer of 60: "+$res.errors.join(" ")+" bank 1 "+String(cs.ga_ledger.me.accountBalance($bank1; Current date; ""))+" (40), bank 2 "+String(cs.ga_ledger.me.accountBalance($bank2; Current date; ""))+" (60)")
+		End if
+		$res:=$bk.voidTransfer($t1)
+		If (Not($res.success)) || (cs.ga_ledger.me.accountBalance($bank2; Current date; "")#0)
+			$problems.push("after voiding the transfer: "+$res.errors.join(" ")+" bank 2 holds "+String(cs.ga_ledger.me.accountBalance($bank2; Current date; "")))
+		End if
+	End if
+
+	This.step:="closed period"
+	cs.ga_ledger.me.setClosingDate(Current date)
+	$d2:=ds.BankDeposit.new()
+	$d2.loadAfterCreation()
+	$d2.UUID_BankAccount:=$bank1.UUID
+	$rows:=$bk.paymentRows($d2; True)
+	For each ($row; $rows)
+		$row.selected:=($row.UUID_CustomerPayment=$p1.UUID)
+	End for each
+	If ($bk.checkDeposit($d2; $rows; New collection).success)
+		$problems.push("a deposit dated on the closing date was accepted")
+	End if
+	cs.ga_ledger.me.setClosingDate(!00-00-00!)
+
+	$words:=$bk.amountInWords(1234.56)
+	If ($words#"One thousand two hundred thirty-four and 56/100")
+		$problems.push("1234.56 in words: \""+$words+"\"")
+	End if
+	$tb:=cs.ga_ledger.me.trialBalance(Current date; "")
+	If (Not($tb.balanced))
+		$problems.push("trial balance not balanced after the deposits")
+	End if
+
+	ds.cancelTransaction()
+	This.inTransaction:=False
+	$r:=This._r($problems.length=0; Choose($problems.length=0; "400 + 250 received into Undeposited funds, 100 straight to a bank; deposit of both + 50 other money - 15 fee = 685 (bank 785, Undeposited funds back to its balance); the deposited payment locked; double deposit, fee-only, negative total and closed month refused; deposit voided (payment waiting again); transfer of 60 between two banks and its void; trial balance balanced"; $problems.join("; ")); "Send this line to Claude.")
 
 	// ---------------------------------------------------------------------------------
 	// helpers

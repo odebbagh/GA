@@ -14,6 +14,8 @@ var $opening : cs.JournalEntryEntity
 var $legacyOpen : cs.JobInvoiceSelection
 var $assets : cs.AssetSelection
 var $credits : cs.CustomerPaymentSelection
+var $counter : cs.sfw_CounterEntity
+var $bankAccount : cs.GLAccountEntity
 var $ok : Boolean
 var $count : Integer
 var $value; $assetsSum; $liabilities; $equity : Real
@@ -82,6 +84,24 @@ $count:=ds.Customer.query("creditHold = :1"; True).length
 $ok:=$ok & _import_accountingCheckLine($lines; "Customers on credit hold (at most)"; $m.customers.onHold; $count; $count<=$m.customers.onHold)
 $count:=ds.GLAccount.query("moreData.bank # null").length
 $ok:=$ok & _import_accountingCheckLine($lines; "Bank accounts on their GL account"; $m.banks; $count; $count=$m.banks)
+
+// the deposits (_import_bankDeposits): numbering goes on from legacy, deposits in transit kept
+If ($m.bankDeposits#Null)
+	$counter:=ds.sfw_Counter.query("ident = :1"; "BankDeposit").first()
+	$count:=($counter=Null) ? 0 : $counter.currentValue
+	$ok:=$ok & _import_accountingCheckLine($lines; "Deposit counter past the last legacy slip"; $m.bankDeposits.lastSlipNumber; $count; $count>=$m.bankDeposits.lastSlipNumber)
+	$value:=0
+	For each ($bankAccount; ds.GLAccount.query("moreData.bank.depositsInTransit.periodEnd = :1"; String($m.periodEnd)))
+		$value+=Num($bankAccount.moreData.bank.depositsInTransit.total)
+	End for each
+	$value:=Round($value; 2)
+	$ok:=$ok & _import_accountingCheckLine($lines; "Deposits in transit on the banks"; $m.bankDeposits.inTransitTotal; $value; Round($value-$m.bankDeposits.inTransitTotal; 2)=0)
+	If ($m.bankDeposits.unposted>0)
+		$lines.push("TO CHECK   Legacy slips never posted: "+String($m.bankDeposits.unposted)+" ("+String($m.bankDeposits.unpostedTotal; "###,###,##0.00")+") - see bank_deposits.txt")
+	End if
+Else
+	$lines.push("SKIPPED    Bank deposits: the legacy export predates them (re-run _export_accounting)")
+End if
 $assets:=ds.Asset.query("moreData.legacy # null")
 $ok:=$ok & _import_accountingCheckLine($lines; "Assets"; $m.assets.count; $assets.length; $assets.length=$m.assets.count)
 $value:=Round($assets.sum("originalCost"); 2)
