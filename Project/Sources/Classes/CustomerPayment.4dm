@@ -3,7 +3,8 @@
 // - amount: the money received (0 for an "Apply credit" payment that only uses a credit the
 //   customer already has); method / reference: check, wire, ACH, card, cash and the check number.
 // - UUID_DepositAccount: where the money goes: Undeposited funds (role UndepositedFunds) until it
-//   is taken to the bank with a deposit (Phase 1c), or straight to a bank account.
+//   is taken to the bank with a deposit (BankDeposit, ga_banking), or straight to a bank account.
+//   A payment in a deposit that is not void can be neither changed nor voided.
 // - unappliedAmount: what was applied to no invoice, kept as a credit of the customer (Customer
 //   advances); negative for an "Apply credit" payment (the credit it used).
 // - status: Posted (in the books: saved = posted) or Void. isLegacy: a credit imported from the
@@ -52,6 +53,10 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	$view.setSubset("customerCredits")
 	$entry.setView($view)
 
+	$view:=cs:C1710.sfw_definitionView.new("paymentsToDeposit"; "Waiting to be deposited"; "derivedFrom:main"; $entry)
+	$view.setSubset("waitingToBeDeposited")
+	$entry.setView($view)
+
 	$view:=cs:C1710.sfw_definitionView.new("legacyCustomerCredits"; "Credits from legacy"; "derivedFrom:main"; $entry)
 	$view.setSubset("legacyCredits")
 	$entry.setView($view)
@@ -66,6 +71,10 @@ Function activePayments()->$payments : cs:C1710.CustomerPaymentSelection
 
 Function customerCredits()->$payments : cs:C1710.CustomerPaymentSelection
 	$payments:=This:C1470.query("status = :1 AND unappliedAmount > :2"; "Posted"; 0)
+
+	// the checks in the office: received into Undeposited funds, in no deposit yet (ga_banking)
+Function waitingToBeDeposited()->$payments : cs:C1710.CustomerPaymentSelection
+	$payments:=cs:C1710.ga_banking.me.waitingPayments("")
 
 Function legacyCredits()->$payments : cs:C1710.CustomerPaymentSelection
 	$payments:=This:C1470.query("isLegacy = :1"; True:C214)

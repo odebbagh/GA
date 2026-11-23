@@ -16,6 +16,7 @@ records are matched (account number, customer, invoice number, asset number).
    | `customerAR_export.json` | customers' terms, credit limit / hold, AR e-mail | `_export_customerAR` |
    | `customerCredits_export.json` | customer credits not applied to an invoice yet (account CusAdv) | `_export_customerCredits` |
    | `bankAccounts_export.json` | bank accounts, next check number, last reconciliation | `_export_bankAccounts` |
+| `bankDeposits_export.json` | last deposit slip number, slips never posted, deposits in transit | `_export_bankDeposits` |
    | `assets_export.json` | fixed assets with their accumulated depreciation | `_export_assets` |
    | `accounting_export_manifest.json` | control totals checked by the import | `_export_accounting` |
 
@@ -35,11 +36,12 @@ records are matched (account number, customer, invoice number, asset number).
 | `_import_paymentTerms` | the usual `PaymentTerm`s, Net 30 default | 1a |
 | `_import_customerAR` | `Customer` terms ("Net N" from the legacy days), credit limit / hold, statement e-mail | 1a |
 | `_import_bankAccounts` | `GLAccount.moreData.bank` on each bank account, role *Default bank* | 1c / 4 |
+| `_import_bankDeposits` | the `BankDeposit` counter moved past the last legacy slip; deposits in transit in `GLAccount.moreData.bank.depositsInTransit`; slips never posted listed to check — nothing written to the books | 1c |
 | `_import_openingBalances` | one *Opening balance* journal entry (balance sheet accounts only), books locked on that date | 0 |
 | `_import_openReceivables` | the invoices still owed as `JobInvoice` *Posted in legacy* (with or without their job), amount due in `moreData.legacyAR` — nothing written to the books (already in the opening entry) | 1f |
 | `_import_customerCredits` | one `CustomerPayment` *Posted*, `isLegacy`, per customer with a credit (amount = unapplied amount = the credit), details in `moreData.legacyCredit` — nothing written to the books (already in the opening entry, on CusAdv) | 1b |
 | `_import_assets` | `Asset` (cost, life, dates, type, vendor), legacy accumulated depreciation in `moreData.legacy` | 3 |
-| `_import_accountingCheck` | compares with the manifest: accounts, balance sheet totals, lock, open invoices, customer credits, banks, assets | — |
+| `_import_accountingCheck` | compares with the manifest: accounts, balance sheet totals, lock, open invoices, customer credits, banks, deposit numbering and deposits in transit, assets | — |
 
 ### `_import_customerCredits` (Phase 1b, Receive payment)
 
@@ -58,6 +60,25 @@ a deposit with no invoice credits that account, applying it to an invoice debits
 - **Report**: `Project/imports/customer_credits.txt` (the credits found, and the comparison
   with the CusAdv balance).
 
+### `_import_bankDeposits` (Phase 1c, Make deposit)
+
+Here a payment received first waits in *Undeposited funds* (the checks still in the office), and
+a deposit takes it to the bank. Legacy has no such waiting step: *Make Deposit Slip* records the
+payment and its slip together, so at the start date every payment received is already in a bank
+(in the opening balances). Nothing has to come over as "waiting to be deposited".
+
+- **Reads** `bankDeposits_export.json`: the last `[Deposits]Slipnum`, the slips with lines never
+  posted, and per bank account the deposits posted but not cleared by the bank at the month end.
+- **Writes** the counter `BankDeposit` (the next deposit continues the legacy slip numbers) and,
+  on each bank GL account, `moreData.bank.depositsInTransit` (count, total, oldest date) for the
+  bank reconciliation of Phase 4. **No journal entry.**
+- **Does not import** the slips never posted: they are listed under TO CHECK in the report. For
+  each, look in legacy; if its checks never went to the bank, record them here with *Receive
+  payment* (Undeposited funds) and *Make deposit*.
+- **Needs** `_import_bankAccounts` first (matches the bank account number).
+- **Re-runnable**: the counter only moves forward; the in-transit figures are replaced.
+- **Report**: `Project/imports/bank_deposits.txt`.
+
 Still to come with their phase: `_import_openPayables` (the open bills, already in
 `openingBalances_export.json`), Phase 2.
 
@@ -66,7 +87,8 @@ Still to come with their phase: `_import_openPayables` (the open bills, already 
 - `Project/imports/import_accounting.txt` — the run (each step, done / skipped)
 - `Project/imports/import_messages.txt` — what each step reported
 - one report per step: `opening_balances.txt`, `customer_ar.txt`, `bank_accounts.txt`,
-  `open_receivables.txt`, `customer_credits.txt`, `assets_import.txt`, `accounting_import_check.txt`
+  `open_receivables.txt`, `customer_credits.txt`, `bank_deposits.txt`, `assets_import.txt`,
+  `accounting_import_check.txt`
 
 ## Testing it before go-live
 

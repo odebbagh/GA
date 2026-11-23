@@ -30,16 +30,22 @@ local Function get methodText()->$text : Text
 local Function get nameInWindowTitle()->$name : Text
 	$name:="Payment "+((This:C1470.number=0) ? "(new)" : "#"+String:C10(This:C1470.number))+((This:C1470.customer=Null:C1517) ? "" : " - "+This:C1470.customer.name)
 
-	// can be changed in the panel: not void, not a legacy credit, dated after the closing date
+	// can be changed in the panel: not void, not a legacy credit, dated after the closing date,
+	// not taken to the bank by a deposit (void the deposit first)
 local Function get isEditable()->$editable : Boolean
 	Case of
 		: (This:C1470.status="Void")
 		: (This:C1470.isLegacy)
 		: (This:C1470.paymentStmp=0)
 			$editable:=True:C214
+		: (cs:C1710.ga_banking.me.depositLineOf(This:C1470)#Null:C1517)
 		Else
 			$editable:=cs:C1710.ga_ledger.me.isOpen(This:C1470.paymentDate)
 	End case
+
+	// "Deposited on ... in ... (deposit #...)", "Waiting to be deposited", or "" (ga_banking)
+local Function get depositText()->$text : Text
+	$text:=cs:C1710.ga_banking.me.depositText(This:C1470)
 
 local Function get canVoid()->$can : Boolean
 	$can:=(This:C1470.status="Posted") && (cs:C1710.ga_receivables.me.checkVoid(This:C1470).length=0)

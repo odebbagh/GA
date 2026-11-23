@@ -84,13 +84,14 @@ Function isProfitAndLoss($code : Integer)->$isPL : Boolean
 	// The roles an account can play, so documents never ask "which account?". The keys are the
 	// legacy [CHART_OF_AC]DefaultKey values (spelling kept, so the import matches), plus the
 	// QuickBooks ones the legacy did not have (UndepositedFunds, DefaultFreightIncome,
-	// DefaultSalesDiscounts).
+	// DefaultSalesDiscounts, DefaultBankFees).
 Function defaultKeys()->$keys : Collection
 	$keys:=New collection:C1472(\
 		New object:C1471("key"; "DefaultA/R"; "label"; "Accounts receivable (what customers owe)"); \
 		New object:C1471("key"; "DefaultA/P"; "label"; "Accounts payable (what we owe vendors)"); \
 		New object:C1471("key"; "UndepositedFunds"; "label"; "Undeposited funds (payments not yet at the bank)"); \
 		New object:C1471("key"; "DefaultBank"; "label"; "Default bank account (deposits, checks)"); \
+		New object:C1471("key"; "DefaultBankFees"; "label"; "Bank fees (service charges the bank takes)"); \
 		New object:C1471("key"; "DefaultSales"; "label"; "Sales (income of the invoices)"); \
 		New object:C1471("key"; "DefaultFreightIncome"; "label"; "Freight billed to customers"); \
 		New object:C1471("key"; "DefaultSalesTaxPayable"; "label"; "Sales tax payable (collected for the state)"); \

@@ -2651,6 +2651,47 @@
 		<field name="moreData" uuid="5EA42989892B45D984B50A179ED34FB8" type="21" blob_switch_size="2147483647" never_null="true" id="6"/>
 		<primary_key field_name="UUID" field_uuid="1798B72F3382426ABF23A32C229B729C"/>
 	</table>
+	<table name="BankDeposit" uuid="5CF8DCCBCEEC406E83C3718273287438" id="214">
+		<field name="UUID" uuid="466DBBECB9DD426DA84BF3DA8BE489F1" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="number" uuid="7D78E9590B9244D9B41A5E35F5E7EF31" type="4" never_null="true" id="2"/>
+		<field name="depositStmp" uuid="E7E8EDC0E2ED4404A80F41F9486B1208" type="4" never_null="true" id="3"/>
+		<field name="UUID_BankAccount" uuid="31C55A3550BE43EEBA5301E408D57F47" type="10" store_as_UUID="true" never_null="true" id="4"/>
+		<field name="memo" uuid="9C575B62496F40489D0961A7C5340A22" type="10" never_null="true" id="5"/>
+		<field name="total" uuid="776215CBA36A4EEB86565B2D9A42F058" type="6" never_null="true" id="6"/>
+		<field name="status" uuid="11C30B946BED4C87BDBBD2505D6372D4" type="10" limiting_length="255" never_null="true" id="7"/>
+		<field name="postedStmp" uuid="9B291257E8C84018899A6A5305382887" type="4" never_null="true" id="8"/>
+		<field name="UUID_PostedBy" uuid="D1187D7AB2A74D7381042B8335BF37E9" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="UUID_Division" uuid="5A80D85AE47A4F388EA3C1FDCF36E5BF" type="10" store_as_UUID="true" never_null="true" id="10"/>
+		<field name="moreData" uuid="839143675265478682072DB936C7EB08" type="21" blob_switch_size="2147483647" never_null="true" id="11"/>
+		<primary_key field_name="UUID" field_uuid="466DBBECB9DD426DA84BF3DA8BE489F1"/>
+	</table>
+	<table name="BankDepositLine" uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" id="215">
+		<field name="UUID" uuid="5A1DDDF2211844A7933BD9323FD83B18" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="UUID_BankDeposit" uuid="CE5979EBE49D41FFB008B27E22CE47A2" type="10" store_as_UUID="true" never_null="true" id="2"/>
+		<field name="UUID_CustomerPayment" uuid="111AE3B3B91649B8879461A1001F6110" type="10" store_as_UUID="true" never_null="true" id="3"/>
+		<field name="UUID_GLAccount" uuid="D0E953DA12144940952DCAD1822AF071" type="10" store_as_UUID="true" never_null="true" id="4"/>
+		<field name="kind" uuid="343F45A369AB45BCBE5C7A5DB6874132" type="10" limiting_length="255" never_null="true" id="5"/>
+		<field name="amount" uuid="A4D9504A762B46219813524CCFB0E2C1" type="6" never_null="true" id="6"/>
+		<field name="memo" uuid="83CAD965BF604F6E8DF2B269732D3544" type="10" never_null="true" id="7"/>
+		<field name="lineNum" uuid="771B830378B94F3B863285A0690F6E87" type="4" never_null="true" id="8"/>
+		<field name="moreData" uuid="CFFFB305E75241449D67C00E5E64EBE5" type="21" blob_switch_size="2147483647" never_null="true" id="9"/>
+		<primary_key field_name="UUID" field_uuid="5A1DDDF2211844A7933BD9323FD83B18"/>
+	</table>
+	<table name="BankTransfer" uuid="308FE751041A4545B7ADF288BB69F7AE" id="216">
+		<field name="UUID" uuid="765B1AC605B1442C894399B0AF1AB6BB" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="number" uuid="8604D3993F4D40AE8ACB07AD61CCD2BD" type="4" never_null="true" id="2"/>
+		<field name="transferStmp" uuid="1737E2DCAE8E441A81BFA0C92D803C31" type="4" never_null="true" id="3"/>
+		<field name="UUID_FromAccount" uuid="D51BC47EA6D34C79BA563964E56D1942" type="10" store_as_UUID="true" never_null="true" id="4"/>
+		<field name="UUID_ToAccount" uuid="4B40283404644403BF50BC6C4537A0A9" type="10" store_as_UUID="true" never_null="true" id="5"/>
+		<field name="amount" uuid="4A6AA45F07A14419A6CBB59C213A166D" type="6" never_null="true" id="6"/>
+		<field name="memo" uuid="F0E0AF374FF6406DAA378925A4F719E0" type="10" never_null="true" id="7"/>
+		<field name="status" uuid="F44228C00D654234870FB1179D23E0F5" type="10" limiting_length="255" never_null="true" id="8"/>
+		<field name="postedStmp" uuid="D9FA50D1E01E4F5FA0C651E00DA659F9" type="4" never_null="true" id="9"/>
+		<field name="UUID_PostedBy" uuid="F368551623F34CD094CA49DAF847197E" type="10" store_as_UUID="true" never_null="true" id="10"/>
+		<field name="UUID_Division" uuid="497352847B36424CAA27712B6EF46E52" type="10" store_as_UUID="true" never_null="true" id="11"/>
+		<field name="moreData" uuid="EDEAFAE9DF314154987DFA28031CBF45" type="21" blob_switch_size="2147483647" never_null="true" id="12"/>
+		<primary_key field_name="UUID" field_uuid="765B1AC605B1442C894399B0AF1AB6BB"/>
+	</table>
 	<relation uuid="D7A46A0735F449369AC37E8D692047CF" name_Nto1="customer" name_1toN="customerPayments" state="1">
 		<related_field kind="source">
 			<field_ref uuid="D21BEB3EB127423F9C720DF9EC63D89D" name="UUID_Customer">
@@ -2720,6 +2761,126 @@
 		<related_field kind="destination">
 			<field_ref uuid="665BE88AE92589409E64B35A9DB0075E" name="UUID">
 				<table_ref uuid="FD34803EFD49454B9F38092174A0003C" name="JobInvoice"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="52F972E9EE8943E491EE345CB1E22F7D" name_Nto1="bankAccount" name_1toN="bankDeposits" state="1">
+		<related_field kind="source">
+			<field_ref uuid="31C55A3550BE43EEBA5301E408D57F47" name="UUID_BankAccount">
+				<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="7528BB07AE2D47ABA6A1584AFD7F4BCC" name_Nto1="postedBy" name_1toN="postedBankDeposits" state="1">
+		<related_field kind="source">
+			<field_ref uuid="D1187D7AB2A74D7381042B8335BF37E9" name="UUID_PostedBy">
+				<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="34E9F9D48BE14DCD95127852F83BF1FB" name="UUID">
+				<table_ref uuid="2C75E07E18FC4733A8C98A0B31D40656" name="sfw_User"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="353340DC1EC6483E9DF2859A4055C218" name_Nto1="division" name_1toN="bankDeposits" state="1">
+		<related_field kind="source">
+			<field_ref uuid="5A80D85AE47A4F388EA3C1FDCF36E5BF" name="UUID_Division">
+				<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3B46C986029743428A30E84AA5F8ADC4" name="UUID">
+				<table_ref uuid="F25CD20FCCFE2044A3D568BAFE905227" name="Division"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="3E959593E2744812BAEDFFED273A965E" name_Nto1="deposit" name_1toN="lines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="CE5979EBE49D41FFB008B27E22CE47A2" name="UUID_BankDeposit">
+				<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="466DBBECB9DD426DA84BF3DA8BE489F1" name="UUID">
+				<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="BA564C8BCAF1477481B7BF424DB5FF83" name_Nto1="payment" name_1toN="depositLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="111AE3B3B91649B8879461A1001F6110" name="UUID_CustomerPayment">
+				<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="B15BE6F20080496BA00EA020D18AF0DA" name="UUID">
+				<table_ref uuid="52187292E54B4E5D97E0D379E7B091C3" name="CustomerPayment"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="1E5E34B48B8F4AB9A239C4DFBE313FB8" name_Nto1="account" name_1toN="bankDepositLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="D0E953DA12144940952DCAD1822AF071" name="UUID_GLAccount">
+				<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="68CB7459BA504ABC9C1A5A59E1B61289" name_Nto1="fromAccount" name_1toN="transfersOut" state="1">
+		<related_field kind="source">
+			<field_ref uuid="D51BC47EA6D34C79BA563964E56D1942" name="UUID_FromAccount">
+				<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="F95ED774723A42DD9818216B9EA71542" name_Nto1="toAccount" name_1toN="transfersIn" state="1">
+		<related_field kind="source">
+			<field_ref uuid="4B40283404644403BF50BC6C4537A0A9" name="UUID_ToAccount">
+				<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="87D74C6831D14ECAB2896851E5C660F9" name_Nto1="postedBy" name_1toN="postedBankTransfers" state="1">
+		<related_field kind="source">
+			<field_ref uuid="F368551623F34CD094CA49DAF847197E" name="UUID_PostedBy">
+				<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="34E9F9D48BE14DCD95127852F83BF1FB" name="UUID">
+				<table_ref uuid="2C75E07E18FC4733A8C98A0B31D40656" name="sfw_User"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="DD8A4714FF3540BF9005255E8E143DD0" name_Nto1="division" name_1toN="bankTransfers" state="1">
+		<related_field kind="source">
+			<field_ref uuid="497352847B36424CAA27712B6EF46E52" name="UUID_Division">
+				<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3B46C986029743428A30E84AA5F8ADC4" name="UUID">
+				<table_ref uuid="F25CD20FCCFE2044A3D568BAFE905227" name="Division"/>
 			</field_ref>
 		</related_field>
 	</relation>
@@ -7376,6 +7537,76 @@
 	<index kind="regular" unique_keys="true" uuid="FC81EB854F83429588133C9C3158C0F0" type="1">
 		<field_ref uuid="FB80D536430C4BEA9F526637BDB3D643" name="UUID">
 			<table_ref uuid="736BAAEF087F460F815EF94018CABA5C" name="PriceListItem"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="F395D1CAFB7441F6BE0F8340CCD6F7E4" type="1">
+		<field_ref uuid="466DBBECB9DD426DA84BF3DA8BE489F1" name="UUID">
+			<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="B23D2B9B9D29432182BC303E2BA003C7" type="1">
+		<field_ref uuid="7D78E9590B9244D9B41A5E35F5E7EF31" name="number">
+			<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="A2C087691DC94E7D9F9783B678C59984" type="1">
+		<field_ref uuid="11C30B946BED4C87BDBBD2505D6372D4" name="status">
+			<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="4D3D33AA8E634E0CB151D5F1CA2B475F" type="1">
+		<field_ref uuid="E7E8EDC0E2ED4404A80F41F9486B1208" name="depositStmp">
+			<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="AF5B4E2DBDBE476581399B777C4A72C9" type="3">
+		<field_ref uuid="31C55A3550BE43EEBA5301E408D57F47" name="UUID_BankAccount">
+			<table_ref uuid="5CF8DCCBCEEC406E83C3718273287438" name="BankDeposit"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="F92FE3BB05A841188BE7EBCD4EB6B260" type="1">
+		<field_ref uuid="5A1DDDF2211844A7933BD9323FD83B18" name="UUID">
+			<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="6CCDDEBA5CDA43248DC3851916FCCA55" type="3">
+		<field_ref uuid="CE5979EBE49D41FFB008B27E22CE47A2" name="UUID_BankDeposit">
+			<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="39A35C926B344199BE59675949341EA1" type="3">
+		<field_ref uuid="111AE3B3B91649B8879461A1001F6110" name="UUID_CustomerPayment">
+			<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="09C87C311BE14E2FBD4D55CC2546D0AB" type="3">
+		<field_ref uuid="D0E953DA12144940952DCAD1822AF071" name="UUID_GLAccount">
+			<table_ref uuid="E55BAD0E1D644FF2AEDC900F2FB079D3" name="BankDepositLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="CB76DBA61F564337BA7D0A103C67C4D3" type="1">
+		<field_ref uuid="765B1AC605B1442C894399B0AF1AB6BB" name="UUID">
+			<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="4CB072EB80004E00BCB3B193C629A4A2" type="1">
+		<field_ref uuid="8604D3993F4D40AE8ACB07AD61CCD2BD" name="number">
+			<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="ABA75874FC674D69B71852F676943BAF" type="1">
+		<field_ref uuid="F44228C00D654234870FB1179D23E0F5" name="status">
+			<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="5A43DB7374BD4F4E8C1366C1372263BE" type="3">
+		<field_ref uuid="D51BC47EA6D34C79BA563964E56D1942" name="UUID_FromAccount">
+			<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="AACE5A65EA8047CA92E058B5A28AA570" type="3">
+		<field_ref uuid="4B40283404644403BF50BC6C4537A0A9" name="UUID_ToAccount">
+			<table_ref uuid="308FE751041A4545B7ADF288BB69F7AE" name="BankTransfer"/>
 		</field_ref>
 	</index>
 	<base_extra data_file_path=":HWMHp.4DD">
