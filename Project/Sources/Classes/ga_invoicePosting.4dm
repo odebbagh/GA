@@ -400,7 +400,7 @@ Function unpost($invoice : cs:C1710.JobInvoiceEntity; $newStatus : Text)->$resul
 		: (This:C1470.isPosted($invoice)) && Not:C34(cs:C1710.ga_ledger.me.isOpen($date))
 			$result.errors.push("The invoice is dated "+String:C10($date)+", in a closed period (books closed up to "+String:C10(cs:C1710.ga_ledger.me.closingDate())+").")
 		: (cs:C1710.ga_receivables.me.hasPayments($invoice))
-			$result.errors.push("Payments are applied to the invoice: void them, or take the invoice out of them, first (Receive payment).")
+			$result.errors.push("Payments or credit memos are applied to the invoice: void them, or take the invoice out of them, first (Receive payment, Credit memos).")
 	End case
 	If ($result.errors.length>0)
 		return

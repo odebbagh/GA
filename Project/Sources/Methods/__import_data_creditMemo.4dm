@@ -1,4 +1,8 @@
 //%attributes = {"executedOnServer":true}
+// WARNING (accounting Phase 1d): this TRUNCATES CreditMemo and CMItem, which now also hold the
+// credit memos made in this application, their applications to invoices and the legacy credits
+// imported by _import_openCreditMemos. Never run it on a data file in use. CreditMemoLine
+// (the lines) is not emptied and would be left orphaned.
 
 
 

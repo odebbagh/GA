@@ -1311,6 +1311,14 @@
 			<field_extra multi_line="false"/>
 		</field>
 		<field name="moreData" uuid="0CFE8D337C721D43A7BEE1398E5F3909" type="21" blob_switch_size="2147483647" never_null="true" id="11"/>
+		<field name="UUID_Customer" uuid="4A7A0DA433D045C9ACDB270C76E6ADA1" type="10" store_as_UUID="true" never_null="true" id="12"/>
+		<field name="UUID_JobInvoice" uuid="C72D139F3FD44672A01DC24DCA33B2AC" type="10" store_as_UUID="true" never_null="true" id="13"/>
+		<field name="status" uuid="DE0BBCDB9843493D89CE613D93F00B8B" type="10" limiting_length="255" never_null="true" id="14"/>
+		<field name="postedStmp" uuid="BEE9BA8370BD4133B220DB774165DFC4" type="4" never_null="true" id="15"/>
+		<field name="UUID_PostedBy" uuid="264CA8CE6F204BA98B9627ADCDC3BE10" type="10" store_as_UUID="true" never_null="true" id="16"/>
+		<field name="postedTotal" uuid="9ABD747B057A4A95B70E1E7B244B72A0" type="6" never_null="true" id="17"/>
+		<field name="isLegacy" uuid="2D23B2A92FB74AD29420EDE6E13A0A64" type="1" never_null="true" id="18"/>
+		<field name="UUID_RMA" uuid="DBAA481BE9A84933B5CE6ACE52C2F0AB" type="10" store_as_UUID="true" never_null="true" id="19"/>
 		<primary_key field_name="UUID" field_uuid="23E2B2C1C1B0BC40B998AE5899B77F0F"/>
 	</table>
 	<table name="CMItem" uuid="EB7DFA80F73C13439169DB6F9D657543" id="79">
@@ -1324,7 +1332,23 @@
 		<field name="salesTaxPortion" uuid="736540D43BAC79419F6EC7B03D16A567" type="6" never_null="true" id="6"/>
 		<field name="UUID_CreditMemo" uuid="6EA1295900E8744C9AEFD442B6ABB5C3" type="10" store_as_UUID="true" never_null="true" id="7"/>
 		<field name="moreData" uuid="C632A3BB1442D54B9C49B088C0225868" type="21" blob_switch_size="2147483647" never_null="true" id="8"/>
+		<field name="UUID_JobInvoice" uuid="77DBFF076C014F1196103B259887BC84" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="appliedStmp" uuid="28C570ACE1994C8685FB6CA65E2BEB24" type="4" never_null="true" id="10"/>
 		<primary_key field_name="UUID" field_uuid="2AA014FD5078A94F99E4DBC284E82B2A"/>
+	</table>
+	<table name="CreditMemoLine" uuid="6B26F7675BAB435783B71661805A523C" id="220">
+		<field name="UUID" uuid="F1BBD6CFE4DE4CF69A4820C8DC14F7E5" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="UUID_CreditMemo" uuid="AD3ABEB0F2F845578D752A888F5D64F3" type="10" store_as_UUID="true" never_null="true" id="2"/>
+		<field name="lineNum" uuid="321487C3D9284610984837A4D3BFCEC0" type="4" never_null="true" id="3"/>
+		<field name="kind" uuid="4B1B18557B554686A363D342E9DC4E58" type="10" limiting_length="255" never_null="true" id="4"/>
+		<field name="description" uuid="7E940C774928418CB1924CDD60A6E03F" type="10" never_null="true" id="5"/>
+		<field name="quantity" uuid="39C9D271348F4847BA59E9EB408E697D" type="6" never_null="true" id="6"/>
+		<field name="unitPrice" uuid="55ABFE6CB0EA48AB8A29ABC868384FF9" type="6" never_null="true" id="7"/>
+		<field name="amount" uuid="8EC571466975477FA1B2E64F73CA6595" type="6" never_null="true" id="8"/>
+		<field name="taxable" uuid="590CBC1600C54B64BDCF37B488ED7889" type="1" never_null="true" id="9"/>
+		<field name="UUID_GLAccount" uuid="2403348F79A54AD8951CD664BF93FCEE" type="10" store_as_UUID="true" never_null="true" id="10"/>
+		<field name="moreData" uuid="D1ABEA3951AD4F028379DAA8AF8782B4" type="21" blob_switch_size="2147483647" never_null="true" id="11"/>
+		<primary_key field_name="UUID" field_uuid="F1BBD6CFE4DE4CF69A4820C8DC14F7E5"/>
 	</table>
 	<table name="SalesTransaction" uuid="A26EDBD8B62D4DE087E21A5FA8D05B4D" id="80">
 		<field name="UUID" uuid="66A7606CC88C405AA14D3FA527D8C964" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
@@ -4499,6 +4523,78 @@
 			</field_ref>
 		</related_field>
 	</relation>
+	<relation uuid="9D1A58677AFF42EEACD3013DB989ACAB" name_Nto1="customer" name_1toN="creditMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="4A7A0DA433D045C9ACDB270C76E6ADA1" name="UUID_Customer">
+				<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="37676CD94E8B423595ED98B5C0E9CF89" name="UUID">
+				<table_ref uuid="96D1CE81460A4F75B3F4275138C8F778" name="Customer"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="ECE87AE38C574DC3BF18205D5B92A196" name_Nto1="invoice" name_1toN="creditMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="C72D139F3FD44672A01DC24DCA33B2AC" name="UUID_JobInvoice">
+				<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="665BE88AE92589409E64B35A9DB0075E" name="UUID">
+				<table_ref uuid="FD34803EFD49454B9F38092174A0003C" name="JobInvoice"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="509B974D92444959B48EE016BED87FAE" name_Nto1="postedBy" name_1toN="postedCreditMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="264CA8CE6F204BA98B9627ADCDC3BE10" name="UUID_PostedBy">
+				<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="34E9F9D48BE14DCD95127852F83BF1FB" name="UUID">
+				<table_ref uuid="2C75E07E18FC4733A8C98A0B31D40656" name="sfw_User"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="7154ABBAC4EB49928EBC26C7FCAC4C99" name_Nto1="jobInvoice" name_1toN="creditApplications" state="1">
+		<related_field kind="source">
+			<field_ref uuid="77DBFF076C014F1196103B259887BC84" name="UUID_JobInvoice">
+				<table_ref uuid="EB7DFA80F73C13439169DB6F9D657543" name="CMItem"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="665BE88AE92589409E64B35A9DB0075E" name="UUID">
+				<table_ref uuid="FD34803EFD49454B9F38092174A0003C" name="JobInvoice"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="AA5A76B0C533471FA21B885B89284ED8" name_Nto1="creditMemo" name_1toN="lines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="AD3ABEB0F2F845578D752A888F5D64F3" name="UUID_CreditMemo">
+				<table_ref uuid="6B26F7675BAB435783B71661805A523C" name="CreditMemoLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="23E2B2C1C1B0BC40B998AE5899B77F0F" name="UUID">
+				<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="12A6CC32D3614E9D994C2EE2E170E05B" name_Nto1="account" name_1toN="creditMemoLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="2403348F79A54AD8951CD664BF93FCEE" name="UUID_GLAccount">
+				<table_ref uuid="6B26F7675BAB435783B71661805A523C" name="CreditMemoLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
 	<relation uuid="119B9F3D5781AB44835D44CAD1BF728E" name_Nto1="customer" name_1toN="jobs" state="1">
 		<related_field kind="source">
 			<field_ref uuid="41A726B6A46D804E9FFC1C4F3C2FB0B1" name="UUID_Customer">
@@ -5848,6 +5944,11 @@
 			<table_ref uuid="2A5FFBEA0CA13546A52A683860C62D9A" name="Asset"/>
 		</field_ref>
 	</index>
+	<index kind="regular" uuid="3A4A6322AB0249508EFB69A45BDB03D9" type="3">
+		<field_ref uuid="77DBFF076C014F1196103B259887BC84" name="UUID_JobInvoice">
+			<table_ref uuid="EB7DFA80F73C13439169DB6F9D657543" name="CMItem"/>
+		</field_ref>
+	</index>
 	<index kind="regular" unique_keys="true" uuid="3A939E1CE35B42B9919D9ED294823FFF" type="7">
 		<field_ref uuid="5995311A21BF4919B302F8C981FD39E5" name="UUID">
 			<table_ref uuid="826F02D864CB4159A510D84B16898639" name="BOApprover"/>
@@ -5991,6 +6092,11 @@
 	<index kind="regular" uuid="4B93A87EA0104FD49AA1C09BFB1CD2A0" type="3">
 		<field_ref uuid="29D5804D61304EFEBBA1081D06154F5C" name="UUID_User">
 			<table_ref uuid="AC225FD836FF49F7841FC1B78EC96243" name="sfw_UserInscription"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="4B98AF3502644A52944DDB1B9196369F" type="3">
+		<field_ref uuid="DE0BBCDB9843493D89CE613D93F00B8B" name="status">
+			<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
 		</field_ref>
 	</index>
 	<index kind="regular" uuid="4BE1D19A135F4D5C84086747CCC78CB0" type="3">
@@ -6318,6 +6424,11 @@
 			<table_ref uuid="A58980BC7EB27B42960AE8925366922F" name="RMA"/>
 		</field_ref>
 	</index>
+	<index kind="regular" uuid="754EB96B25CE46C29B09B58978A4BEF9" type="3">
+		<field_ref uuid="AD3ABEB0F2F845578D752A888F5D64F3" name="UUID_CreditMemo">
+			<table_ref uuid="6B26F7675BAB435783B71661805A523C" name="CreditMemoLine"/>
+		</field_ref>
+	</index>
 	<index kind="regular" uuid="7590604B48EADD4D8FBA805883A81D46" type="3">
 		<field_ref uuid="378FB0F2EB71F243BA08605B15A340E4" name="UUID_Team">
 			<table_ref uuid="89B8693B8BA31D46A5E7CC5F40548E73" name="Membership"/>
@@ -6366,6 +6477,11 @@
 	<index kind="regular" unique_keys="true" uuid="7CD150698AE85D47B2CC4F0A746BE2BB" type="1">
 		<field_ref uuid="DA219A966C5E0346B979B7BD4A2E6591" name="codeID">
 			<table_ref uuid="FD10D10C9E0015458AFF59F988A373BB" name="Staff"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="7D9DC598C8844030A5B4897F1C12EB1C" type="3">
+		<field_ref uuid="4A7A0DA433D045C9ACDB270C76E6ADA1" name="UUID_Customer">
+			<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
 		</field_ref>
 	</index>
 	<index kind="regular" unique_keys="true" uuid="7E197F46BD838349B434193A2013A37B" type="7">
@@ -6651,6 +6767,11 @@
 	<index kind="regular" unique_keys="true" uuid="9AE01C78AD9748429E2AB8D88A9789A0" type="1">
 		<field_ref uuid="DC50AD7F164D8F46AB20561207C737E1" name="UUID">
 			<table_ref uuid="3FCFA1819BB8A549A967817552E5B346" name="StaffRole"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="9BB8C00CE3054082A99C33571DCE67CB" type="3">
+		<field_ref uuid="C72D139F3FD44672A01DC24DCA33B2AC" name="UUID_JobInvoice">
+			<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
 		</field_ref>
 	</index>
 	<index kind="regular" unique_keys="true" uuid="9CEE78492358F54D8FAE398F35A45555" type="7">
@@ -7146,6 +7267,11 @@
 	<index kind="regular" unique_keys="true" uuid="DAA75F35A4DE45118329BE350E00A88F" type="1">
 		<field_ref uuid="CFBA7599E861DC4A91A0C1B26781C297" name="UUID">
 			<table_ref uuid="A0C8CDC075BBB546914E03F7689B897E" name="Supplier"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="DABEF5193C7A489E94388B2589C1EBB3" type="1">
+		<field_ref uuid="F1BBD6CFE4DE4CF69A4820C8DC14F7E5" name="UUID">
+			<table_ref uuid="6B26F7675BAB435783B71661805A523C" name="CreditMemoLine"/>
 		</field_ref>
 	</index>
 	<index kind="regular" uuid="DAD9157031B647B29EEF00B4D5614D32" type="3">

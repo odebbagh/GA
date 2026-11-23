@@ -144,6 +144,7 @@ $steps.push({method: "_import_bankAccounts"; needs: ["project:bankAccounts_expor
 $steps.push({method: "_import_openingBalances"; needs: ["project:openingBalances_export.json"]; args: {unattended: True}})
 $steps.push({method: "_import_openReceivables"; needs: ["project:openingBalances_export.json"]; args: {unattended: True}})
 $steps.push({method: "_import_customerCredits"; needs: ["project:customerCredits_export.json"]; args: {unattended: True}})
+$steps.push({method: "_import_openCreditMemos"; needs: ["project:creditMemoCredits_export.json"]; args: {unattended: True}})
 $steps.push({method: "_import_assets"; needs: ["project:assets_export.json"]; args: {unattended: True}})
 $steps.push({method: "_import_accountingCheck"; needs: ["project:accounting_export_manifest.json"]; args: {unattended: True}})
 

@@ -187,7 +187,7 @@ Function drawPup_status()
 				Form:C1466.invoiceStateHelp:="In the books: the customer owes it. Edit it while its month is open (Save corrects the entry), or use Unpost / Void."
 			: ($state="Paid")
 				$color:="Blue"
-				Form:C1466.invoiceStateHelp:="Paid: payments (Receive payment) cover the whole amount. A legacy invoice paid before the start date also shows Paid."
+				Form:C1466.invoiceStateHelp:="Paid: payments (Receive payment) and credit memos cover the whole amount. A legacy invoice paid before the start date also shows Paid."
 			: ($state="Partially paid")
 				$color:="Orange"
 				Form:C1466.invoiceStateHelp:="Partially paid: the customer still owes the balance due. Status > Receive payment... records the next payment."
@@ -236,6 +236,11 @@ Function pup_status()
 	If (Not:C34(Form:C1466.current_item.canReceivePayment)) || $inModification
 		DISABLE MENU ITEM:C150($menu; -1)
 	End if 
+	APPEND MENU ITEM:C411($menu; "Credit this invoice..."; *)
+	SET MENU ITEM PARAMETER:C1004($menu; -1; "creditMemo")
+	If (Not:C34(Form:C1466.current_item.canCreditMemo)) || $inModification
+		DISABLE MENU ITEM:C150($menu; -1)
+	End if 
 	If ($inModification)
 		APPEND MENU ITEM:C411($menu; "-")
 		APPEND MENU ITEM:C411($menu; "(save or cancel the changes first)"; *)
@@ -246,6 +251,8 @@ Function pup_status()
 	Case of 
 		: ($choice="receivePayment")
 			JobInvoice_receivePayment
+		: ($choice="creditMemo")
+			JobInvoice_creditMemo
 		: ($choice#"")
 			JobInvoice_action($choice)
 	End case 
