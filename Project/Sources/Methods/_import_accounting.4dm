@@ -24,6 +24,8 @@
 //   _import_openReceivables   the legacy invoices customers still owe            Phase 1f
 //   _import_customerCredits   customer credits not applied yet (CusAdv), as
 //                             legacy payments - no journal entry                 Phase 1b
+//   _import_openCreditMemos   credit memo credits not applied yet (orphan CM
+//                             receivables), as legacy credit memos - no entry    Phase 1d
 //   _import_assets            fixed assets with their legacy depreciation        Phase 3
 //   _import_accountingCheck   the comparison with legacy's control totals
 // STILL TO COME, with their phase (the legacy files already hold their data):
@@ -48,6 +50,7 @@ $steps.push({method: "_import_bankDeposits"; needs: ["project:bankDeposits_expor
 $steps.push({method: "_import_openingBalances"; needs: ["project:openingBalances_export.json"]; args: $auto})
 $steps.push({method: "_import_openReceivables"; needs: ["project:openingBalances_export.json"]; args: $auto})
 $steps.push({method: "_import_customerCredits"; needs: ["project:customerCredits_export.json"]; args: $auto})
+$steps.push({method: "_import_openCreditMemos"; needs: ["project:creditMemoCredits_export.json"]; args: $auto})
 $steps.push({method: "_import_assets"; needs: ["project:assets_export.json"]; args: $auto})
 $steps.push({method: "_import_accountingCheck"; needs: ["project:accounting_export_manifest.json"]; args: $auto})
 

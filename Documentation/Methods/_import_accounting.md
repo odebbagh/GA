@@ -15,8 +15,9 @@ records are matched (account number, customer, invoice number, asset number).
    | `openingBalances_export.json` | balance of every account at the month end, open invoices, open bills | `_export_openingBalances` |
    | `customerAR_export.json` | customers' terms, credit limit / hold, AR e-mail | `_export_customerAR` |
    | `customerCredits_export.json` | customer credits not applied to an invoice yet (account CusAdv) | `_export_customerCredits` |
+   | `creditMemoCredits_export.json` | credit memo credits not applied to an invoice yet (orphan "CM" receivables) | `_export_creditMemoCredits` |
    | `bankAccounts_export.json` | bank accounts, next check number, last reconciliation | `_export_bankAccounts` |
-| `bankDeposits_export.json` | last deposit slip number, slips never posted, deposits in transit | `_export_bankDeposits` |
+   | `bankDeposits_export.json` | last deposit slip number, slips never posted, deposits in transit | `_export_bankDeposits` |
    | `assets_export.json` | fixed assets with their accumulated depreciation | `_export_assets` |
    | `accounting_export_manifest.json` | control totals checked by the import | `_export_accounting` |
 
@@ -40,8 +41,9 @@ records are matched (account number, customer, invoice number, asset number).
 | `_import_openingBalances` | one *Opening balance* journal entry (balance sheet accounts only), books locked on that date | 0 |
 | `_import_openReceivables` | the invoices still owed as `JobInvoice` *Posted in legacy* (with or without their job), amount due in `moreData.legacyAR` — nothing written to the books (already in the opening entry) | 1f |
 | `_import_customerCredits` | one `CustomerPayment` *Posted*, `isLegacy`, per customer with a credit (amount = unapplied amount = the credit), details in `moreData.legacyCredit` — nothing written to the books (already in the opening entry, on CusAdv) | 1b |
+| `_import_openCreditMemos` | one `CreditMemo` *Posted*, `isLegacy`, per orphan CM receivable (credit left = `moreData.legacyCredit.openBalance`) — nothing written to the books (already in the opening entry, inside A/R) | 1d |
 | `_import_assets` | `Asset` (cost, life, dates, type, vendor), legacy accumulated depreciation in `moreData.legacy` | 3 |
-| `_import_accountingCheck` | compares with the manifest: accounts, balance sheet totals, lock, open invoices, customer credits, banks, deposit numbering and deposits in transit, assets | — |
+| `_import_accountingCheck` | compares with the manifest: accounts, balance sheet totals, lock, open invoices, customer credits, credit memo credits, banks, deposit numbering and deposits in transit, assets | — |
 
 ### `_import_customerCredits` (Phase 1b, Receive payment)
 
@@ -79,6 +81,30 @@ payment and its slip together, so at the start date every payment received is al
 - **Re-runnable**: the counter only moves forward; the in-transit figures are replaced.
 - **Report**: `Project/imports/bank_deposits.txt`.
 
+### `_import_openCreditMemos` (Phase 1d, Credit memos)
+
+A credit memo lowers what a customer owes. Legacy applies it to invoices the moment it is made;
+what is not used stays as a "CM" row of the receivables (negative amount). While that row's
+invoice is still open, the credit is already inside the invoice's NetDue, which
+`_import_openReceivables` brings over: nothing more to do. When the invoice is no longer open
+(paid, or removed from the aging), the row is an **orphan CM**: credit the customer can still
+use on another invoice. Those are the ones imported here.
+
+- **Reads** `creditMemoCredits_export.json`: per orphan CM row dated up to the month end, the
+  customer, division, credit left, date, and the CM number and reason when legacy's
+  `[CM_items]` lets us find them (the receivable row does not keep the CM number). Rows dated
+  after the month end are listed apart (`afterPeriodEnd`), not imported.
+- **Writes** one legacy credit memo per row (`CreditMemo` *Posted*, `isLegacy`, "From legacy"),
+  numbered with the legacy CM number when it is free. Its credit is applied to invoices with the
+  item action *Apply the credit left...* of Credit memos. **No journal entry**: the credit is
+  already in the opening entry, inside Accounts receivable.
+- **Needs** `_import_openReceivables` (the customers) first.
+- **Re-runnable**: matched by the legacy row's UniqueID; one no longer in the file (used in
+  legacy since) gets `openBalance` 0 and `closedByImportAt`.
+- **Report**: `Project/imports/open_credit_memos.txt`.
+- The old `__import_data_creditMemo` (QA module, not in `_import_all`) imports the legacy credit
+  memo *history* into the same tables and **truncates** them: do not run it after go-live.
+
 Still to come with their phase: `_import_openPayables` (the open bills, already in
 `openingBalances_export.json`), Phase 2.
 
@@ -87,8 +113,8 @@ Still to come with their phase: `_import_openPayables` (the open bills, already 
 - `Project/imports/import_accounting.txt` — the run (each step, done / skipped)
 - `Project/imports/import_messages.txt` — what each step reported
 - one report per step: `opening_balances.txt`, `customer_ar.txt`, `bank_accounts.txt`,
-  `open_receivables.txt`, `customer_credits.txt`, `bank_deposits.txt`, `assets_import.txt`,
-  `accounting_import_check.txt`
+  `open_receivables.txt`, `customer_credits.txt`, `open_credit_memos.txt`, `bank_deposits.txt`,
+  `assets_import.txt`, `accounting_import_check.txt`
 
 ## Testing it before go-live
 

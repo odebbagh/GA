@@ -28,6 +28,10 @@
 // "Apply credit" payment dated today.
 // Legacy credits imported at the start date (isLegacy) have no entry: their amount is already
 // on Customer advances in the opening balance.
+// Credit memos (ga_creditMemos, Phase 1d) also close invoices: their applications (CMItem) are
+// subtracted from the open balance like payments, and the credit left on a memo is part of what
+// the customer is owed (customerMemoCredit). That credit is on Accounts receivable, not on
+// Customer advances, so an "Apply credit" payment does not use it: it is applied from the memo.
 singleton Class constructor
 	This:C1470._noUUID:="0"*32
 
@@ -56,14 +60,19 @@ Function linesOf($invoiceUUID : Text; $excludePaymentUUID : Text)->$lines : cs:C
 		$lines:=$lines.query("UUID_CustomerPayment # :1"; $excludePaymentUUID)
 	End if
 
-	// what is still unpaid ($excludePaymentUUID: as if that payment did not exist)
-Function openBalance($invoice : cs:C1710.JobInvoiceEntity; $excludePaymentUUID : Text)->$open : Real
+	// what is still unpaid ($excludePaymentUUID / $excludeMemoUUID: as if that payment or that
+	// credit memo did not exist): billed - payments - discounts - credit memos applied
+Function openBalance($invoice : cs:C1710.JobInvoiceEntity; $excludePaymentUUID : Text; $excludeMemoUUID : Text)->$open : Real
 	var $lines : cs:C1710.CustomerPaymentLineSelection
 	If ($invoice=Null:C1517)
 		return
 	End if
 	$lines:=This:C1470.linesOf($invoice.UUID; $excludePaymentUUID)
-	$open:=Round:C94(This:C1470.startingBalance($invoice)-$lines.sum("amountApplied")-$lines.sum("discountTaken"); 2)
+	$open:=Round:C94(This:C1470.startingBalance($invoice)-$lines.sum("amountApplied")-$lines.sum("discountTaken")-This:C1470.creditsApplied($invoice.UUID; $excludeMemoUUID); 2)
+
+	// what credit memos took off the invoice ($excludeMemoUUID: but that memo)
+Function creditsApplied($invoiceUUID : Text; $excludeMemoUUID : Text)->$amount : Real
+	$amount:=Round:C94(cs:C1710.ga_creditMemos.me.appliedToInvoice($invoiceUUID; $excludeMemoUUID).sum("amount"); 2)
 
 	// what the customer paid on it: in legacy (before the start date) and here, discounts included
 Function amountPaid($invoice : cs:C1710.JobInvoiceEntity)->$paid : Real
@@ -98,9 +107,9 @@ Function paymentState($invoice : cs:C1710.JobInvoiceEntity)->$state : Text
 			$state:="Partially paid"
 	End case
 
-	// payments applied to the invoice (a void or draft invoice must have none)
+	// payments or credit memos applied to the invoice (a void or draft invoice must have none)
 Function hasPayments($invoice : cs:C1710.JobInvoiceEntity)->$has : Boolean
-	$has:=This:C1470.linesOf($invoice.UUID; "").query("amountApplied # :1 OR discountTaken # :1"; 0).length>0
+	$has:=(This:C1470.linesOf($invoice.UUID; "").query("amountApplied # :1 OR discountTaken # :1"; 0).length>0) || (This:C1470.creditsApplied($invoice.UUID; "")#0)
 
 	// the early payment discount allowed for a payment on $date (its term: "2% 10 Net 30"), on
 	// what was billed, never more than what is open
@@ -143,18 +152,24 @@ Function customerCredit($customerUUID : Text; $excludePaymentUUID : Text)->$cred
 	End if
 	$credit:=Round:C94($payments.sum("unappliedAmount"); 2)
 
-	// what the customer owes, less its credit (negative: we owe it)
-Function customerBalance($customerUUID : Text)->$balance : Real
-	$balance:=Round:C94(This:C1470.customerOwed($customerUUID)-This:C1470.customerCredit($customerUUID; ""); 2)
+	// the credit left on its credit memos, not applied to an invoice yet (ga_creditMemos)
+Function customerMemoCredit($customerUUID : Text)->$credit : Real
+	$credit:=cs:C1710.ga_creditMemos.me.customerMemoCredit($customerUUID; "")
 
-	// the customers that owe something or have a credit, by name (for the payment panel menu)
+	// what the customer owes, less its credits: money (payments) and credit memos (negative: we owe it)
+Function customerBalance($customerUUID : Text)->$balance : Real
+	$balance:=Round:C94(This:C1470.customerOwed($customerUUID)-This:C1470.customerCredit($customerUUID; "")-This:C1470.customerMemoCredit($customerUUID); 2)
+
+	// the customers that owe something or have a credit, by name (for the payment and credit memo
+	// panel menus): {UUID; name; owed; credit (money, payments); memoCredit (credit memos)}
 Function customersWithBalance()->$customers : Collection
 	var $uuids : Collection
 	var $uuid : Text
 	var $customer : cs:C1710.CustomerEntity
-	var $owed; $credit : Real
+	var $owed; $credit; $memoCredit : Real
 	$uuids:=ds:C1482.JobInvoice.query("status = :1"; "Posted").distinct("UUID_Customer")
 	$uuids.combine(ds:C1482.CustomerPayment.query("status = :1 AND unappliedAmount # :2"; "Posted"; 0).distinct("UUID_Customer"))
+	$uuids.combine(ds:C1482.CreditMemo.query("status = :1"; "Posted").distinct("UUID_Customer"))
 	$uuids:=$uuids.distinct()
 	$customers:=New collection:C1472
 	For each ($uuid; $uuids)
@@ -164,8 +179,9 @@ Function customersWithBalance()->$customers : Collection
 		End if
 		$owed:=This:C1470.customerOwed($uuid)
 		$credit:=This:C1470.customerCredit($uuid; "")
-		If ($owed#0) || ($credit#0)
-			$customers.push(New object:C1471("UUID"; $uuid; "name"; $customer.name; "owed"; $owed; "credit"; $credit))
+		$memoCredit:=This:C1470.customerMemoCredit($uuid)  // credit memos: used from the memo, not by a payment
+		If ($owed#0) || ($credit#0) || ($memoCredit#0)
+			$customers.push(New object:C1471("UUID"; $uuid; "name"; $customer.name; "owed"; $owed; "credit"; $credit; "memoCredit"; $memoCredit))
 		End if
 	End for each
 	$customers:=$customers.orderBy("name asc")

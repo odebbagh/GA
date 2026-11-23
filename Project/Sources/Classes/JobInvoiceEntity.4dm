@@ -144,6 +144,10 @@ local Function get balanceDue()->$amount : Real
 local Function get canReceivePayment()->$can : Boolean
 	$can:=(This:C1470.status="Posted") && Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID(This:C1470.UUID_Customer)) && (This:C1470.balanceDue>0)
 
+	// a credit memo can be made from it (Phase 1d): in the books (here or in legacy), with a customer
+local Function get canCreditMemo()->$can : Boolean
+	$can:=(This:C1470.status="Posted") && Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID(String:C10(This:C1470.UUID_Customer)))
+
 local Function get canVoid()->$can : Boolean
 	$can:=(This:C1470.stateText="Draft") || This:C1470.canUnpost
 

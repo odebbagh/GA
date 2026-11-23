@@ -46,7 +46,8 @@ Function run()->$report : Collection
 		New object:C1471("name"; "checkLedger"; "label"; "Ledger: post, balances, unbalanced entry refused, trial balance, closing date, void"); \
 		New object:C1471("name"; "checkInvoicePosting"; "label"; "Invoice posting: post, edit, unpost, void, not shipped / PO over refused"); \
 		New object:C1471("name"; "checkReceivePayment"; "label"; "Receive payment: discount, partial / full, credit kept and applied, void, refusals"); \
-		New object:C1471("name"; "checkBankDeposit"; "label"; "Make deposit and transfer: payments out of Undeposited funds, other money, fee, void, refusals"))
+		New object:C1471("name"; "checkBankDeposit"; "label"; "Make deposit and transfer: payments out of Undeposited funds, other money, fee, void, refusals"); \
+		New object:C1471("name"; "checkCreditMemo"; "label"; "Credit memos: from an invoice (entry, PO, balance), stand-alone credit applied later, refusals, void"))
 	
 	For each ($check; $checks)
 		This:C1470.step:=""  // a check may name where it is, for the error line
@@ -1774,6 +1775,209 @@ Function checkReceivePayment()->$r : Object
 	ds:C1482.cancelTransaction()
 	This:C1470.inTransaction:=False:C215
 	$r:=This:C1470._r($problems.length=0; Choose:C955($problems.length=0; "1100 + 500 invoiced; 1300 received with a 22 discount (A paid, B 278 left); 400 on 278 kept 122 as credit, then voided; prepayment 400 applied to B with an Apply credit payment; over-apply, unpost a paid invoice, void a used credit and the closed month refused; trial balance balanced"; $problems.join("; ")); "Send this line to Claude.")
+
+	// Phase 1d (ga_creditMemos). Throwaway records in a cancelled transaction:
+	// invoice A 1000 + 80 tax and invoice B 500 are posted; memo 1 is made from A (200 + 16 tax),
+	// applied to A; memo 2 (300) is stand-alone, kept as a credit, then applied to B; refusals;
+	// memo 1 voided; closed period.
+Function checkCreditMemo()->$r : Object
+	var $customer : cs:C1710.CustomerEntity
+	var $po : cs:C1710.PurchaseOrderEntity
+	var $invA; $invB; $inv : cs:C1710.JobInvoiceEntity
+	var $row : Object
+	var $m1; $m2; $m3 : cs:C1710.CreditMemoEntity
+	var $res; $tb; $check : Object
+	var $lines; $rows; $problems : Collection
+	var $cm : cs:C1710.ga_creditMemos
+	var $rc : cs:C1710.ga_receivables
+	var $key : Text
+	var $account; $cmAccount; $taxAccount; $arAccount : cs:C1710.GLAccountEntity
+	var $jl : cs:C1710.JournalLineSelection
+	var $billed : Real
+
+	ds:C1482.startTransaction()
+	This:C1470.inTransaction:=True:C214
+	$problems:=New collection:C1472
+	$cm:=cs:C1710.ga_creditMemos.me
+	$rc:=cs:C1710.ga_receivables.me
+
+	This:C1470.step:="test records"
+	cs:C1710.ga_ledger.me.setClosingDate(!00-00-00!)
+	For each ($key; New collection:C1472("DefaultA/R"; "DefaultSales"; "DefaultSalesTaxPayable"; "DefaultCreditMemos"))
+		If (cs:C1710.ga_ledger.me.defaultAccount($key; "")=Null:C1517)
+			$account:=ds:C1482.GLAccount.new()
+			$account.glac:="ZZ"+$key
+			$account.fullAccountName:=$account.glac
+			$account.description:="ZZ demo check "+$key
+			Case of
+				: ($key="DefaultSalesTaxPayable")
+					$account.accountType:="Other Current Liability"
+				: ($key="DefaultSales") || ($key="DefaultCreditMemos")
+					$account.accountType:="Income"
+				Else
+					$account.accountType:="Other Current Asset"
+			End case
+			$account.accountTypeCode:=cs:C1710.ga_ledger.me.typeCode($account.accountType)
+			$account.defaultKey:=$key
+			$account.UUID_Division:="0"*32
+			$res:=$account.save()
+		End if
+	End for each
+	$cmAccount:=cs:C1710.ga_ledger.me.defaultAccount("DefaultCreditMemos"; "")
+	$taxAccount:=cs:C1710.ga_ledger.me.defaultAccount("DefaultSalesTaxPayable"; "")
+	$arAccount:=cs:C1710.ga_ledger.me.defaultAccount("DefaultA/R"; "")
+	$customer:=ds:C1482.Customer.new()
+	$customer.name:="ZZ demo check credited"
+	$customer.code:="ZZCRM"
+	$res:=$customer.save()
+	$po:=ds:C1482.PurchaseOrder.new()
+	$po.poNumber:=Num:C11(ds:C1482.PurchaseOrder.all().max("poNumber"))+1003
+	$po.poAmount:=3000
+	$po.amountBilled:=0
+	$po.UUID_Customer:=$customer.UUID
+	$res:=$po.save()
+	$invA:=This:C1470._paymentTestInvoice($po; $customer; "ZZCRMA"; 1080; 1003)
+	$invA.job.totalTax:=80
+	$res:=$invA.job.save()
+	$invB:=This:C1470._paymentTestInvoice($po; $customer; "ZZCRMB"; 500; 1004)
+	For each ($inv; New collection:C1472($invA; $invB))
+		$res:=cs:C1710.ga_invoicePosting.me.post($inv; Current date:C33)
+		If (Not:C34($res.success))
+			$problems.push("invoice "+$inv.invoiceNumber+" not posted: "+$res.errors.join(" "))
+		End if
+	End for each
+	$invA.reload()
+	$invB.reload()
+	$po.reload()
+	$billed:=$po.amountBilled
+
+	This:C1470.step:="memo 1 from invoice A"
+	$m1:=ds:C1482.CreditMemo.new()
+	$m1.loadAfterCreation()
+	$lines:=$cm.fillFromInvoice($m1; $invA)
+	If ($lines.length#1) || ($lines.sum("amount")#1000) || ($m1.salesTax#80)
+		$problems.push("lines copied from A: "+String:C10($lines.length)+" for "+String:C10($lines.sum("amount"))+", tax "+String:C10($m1.salesTax)+" instead of 1 line of 1000, tax 80")
+	End if
+	$lines[0].quantity:=1
+	$lines[0].unitPrice:=200
+	$lines[0].amount:=200
+	$m1.salesTax:=16
+	$m1.reason:="ZZ 10 parts damaged in test"
+	$rows:=$cm.rowsToApply($m1; True:C214)
+	$cm.autoApply($rows; 216)
+	$res:=This:C1470._creditTestWrite($m1; $lines; $rows; $problems)
+	$invA.reload()
+	$po.reload()
+	$jl:=cs:C1710.ga_ledger.me.entriesOf("CreditMemo"; $m1.UUID).query("isVoid = :1"; False:C215).first().lines
+	If ($invA.balanceDue#864)
+		$problems.push("A owes "+String:C10($invA.balanceDue)+" after memo 1 instead of 864")
+	End if
+	If ($jl.query("UUID_GLAccount = :1"; $cmAccount.UUID).sum("debit")#200) || ($jl.query("UUID_GLAccount = :1"; $taxAccount.UUID).sum("debit")#16) || ($jl.query("UUID_GLAccount = :1"; $arAccount.UUID).sum("credit")#216)
+		$problems.push("memo 1 entry is not Dr credit memos 200 / Dr tax 16 / Cr A/R 216")
+	End if
+	If (Round:C94($billed-$po.amountBilled; 2)#216)
+		$problems.push("the PO got "+String:C10(Round:C94($billed-$po.amountBilled; 2))+" back instead of 216")
+	End if
+	If ($rc.customerBalance($customer.UUID)#1364)
+		$problems.push("the customer owes "+String:C10($rc.customerBalance($customer.UUID))+" after memo 1 instead of 1364")
+	End if
+	If (cs:C1710.ga_invoicePosting.me.unpost($invA; "Draft").success)
+		$problems.push("an invoice with a credit memo applied could be unposted")
+	End if
+
+	This:C1470.step:="refusals"
+	$m3:=ds:C1482.CreditMemo.new()
+	$m3.loadAfterCreation()
+	$m3.UUID_Customer:=$customer.UUID
+	$lines:=New collection:C1472($cm.newLine("work"; "ZZ too much"; 1; 50; False:C215))
+	$rows:=$cm.rowsToApply($m3; True:C214)
+	$row:=$rows.query("UUID_JobInvoice = :1"; $invB.UUID).first()
+	$row.apply:=60
+	If ($cm.checkMemo($m3; $lines; $rows).success)
+		$problems.push("a memo of 50 applying 60 was accepted")
+	End if
+	$m3.UUID_JobInvoice:=$invB.UUID
+	$lines:=New collection:C1472($cm.newLine("work"; "ZZ more than billed"; 1; 600; False:C215))
+	If ($cm.checkMemo($m3; $lines; New collection:C1472).success)
+		$problems.push("a memo of 600 on an invoice of 500 was accepted")
+	End if
+	$lines:=New collection:C1472($cm.newLine("work"; "ZZ negative"; 1; -10; False:C215))
+	$m3.UUID_JobInvoice:="0"*32
+	If ($cm.checkMemo($m3; $lines; New collection:C1472).success)
+		$problems.push("a negative memo was accepted")
+	End if
+
+	This:C1470.step:="memo 2 stand-alone, kept as a credit, applied later"
+	$m2:=ds:C1482.CreditMemo.new()
+	$m2.loadAfterCreation()
+	$m2.UUID_Customer:=$customer.UUID
+	$m2.reason:="ZZ goodwill"
+	$res:=This:C1470._creditTestWrite($m2; New collection:C1472($cm.newLine("work"; "ZZ goodwill credit"; 1; 300; False:C215)); New collection:C1472; $problems)
+	If ($rc.customerMemoCredit($customer.UUID)#300) || ($rc.customerBalance($customer.UUID)#1064) || ($m2.stateText#"Posted")
+		$problems.push("after memo 2: memo credit "+String:C10($rc.customerMemoCredit($customer.UUID))+", balance "+String:C10($rc.customerBalance($customer.UUID))+", "+$m2.stateText+" instead of 300 / 1064 / Posted")
+	End if
+	$rows:=$cm.rowsToApply($m2; True:C214)
+	$row:=$rows.query("UUID_JobInvoice = :1"; $invB.UUID).first()
+	$row.apply:=300
+	If ($cm.checkApplications($m2; $rows).length>0)
+		$problems.push("applying memo 2: "+$cm.checkApplications($m2; $rows).join(" "))
+	Else
+		$res:=$cm.applyOnly($m2; $rows)  // its own transaction, nested in the check's
+		$invB.reload()
+		$m2.reload()
+		If (Not:C34($res.success)) || ($invB.balanceDue#200) || ($m2.creditLeftAmount#0) || ($m2.stateText#"Applied") || ($rc.customerBalance($customer.UUID)#1064)
+			$problems.push("after applying memo 2 to B: B owes "+String:C10($invB.balanceDue)+", memo left "+String:C10($m2.creditLeftAmount)+" ("+$m2.stateText+"), balance "+String:C10($rc.customerBalance($customer.UUID))+" instead of 200 / 0 Applied / 1064")
+		End if
+		If (cs:C1710.ga_ledger.me.entriesOf("CreditMemo"; $m2.UUID).query("isVoid = :1"; False:C215).length#1)
+			$problems.push("applying a memo changed its entries")
+		End if
+	End if
+
+	This:C1470.step:="void memo 1"
+	$m1.reload()
+	$res:=$cm.voidMemo($m1)
+	$invA.reload()
+	$po.reload()
+	If (Not:C34($res.success)) || ($invA.balanceDue#1080) || ($po.amountBilled#$billed)
+		$problems.push("after voiding memo 1: "+$res.errors.join(" ")+" A owes "+String:C10($invA.balanceDue)+" (1080), PO billed "+String:C10($po.amountBilled)+" ("+String:C10($billed)+")")
+	End if
+	If (cs:C1710.ga_ledger.me.entriesOf("CreditMemo"; $m1.UUID).query("isVoid = :1"; False:C215).length#0)
+		$problems.push("a void memo still has an entry")
+	End if
+
+	This:C1470.step:="closed period"
+	cs:C1710.ga_ledger.me.setClosingDate(Current date:C33)
+	If ($cm.checkVoid($m2).length=0)
+		$problems.push("a memo in a closed period could be voided")
+	End if
+	$m3.UUID_JobInvoice:="0"*32
+	If ($cm.checkMemo($m3; New collection:C1472($cm.newLine("work"; "ZZ closed"; 1; 10; False:C215)); New collection:C1472).success)
+		$problems.push("a memo dated on the closing date was accepted")
+	End if
+	cs:C1710.ga_ledger.me.setClosingDate(!00-00-00!)
+
+	$tb:=cs:C1710.ga_ledger.me.trialBalance(Current date:C33; "")
+	If (Not:C34($tb.balanced))
+		$problems.push("trial balance not balanced after the credit memos")
+	End if
+
+	ds:C1482.cancelTransaction()
+	This:C1470.inTransaction:=False:C215
+	$r:=This:C1470._r($problems.length=0; Choose:C955($problems.length=0; "A 1000+80 tax and B 500 posted; memo 1 from A (200 + 16 tax) applied to A: A owes 864, Dr credit memos / Dr tax / Cr A/R, PO gets 216 back, unpost A refused; over-apply, more than billed, negative refused; memo 2 (300) kept as credit then applied to B with no entry; memo 1 voided (A owes 1080 again, PO back); closed month refused; trial balance balanced"; $problems.join("; ")); "Send this line to Claude.")
+
+	// checks then writes a credit memo, as the panel does; a problem is added to $problems
+Function _creditTestWrite($memo : cs:C1710.CreditMemoEntity; $lines : Collection; $rows : Collection; $problems : Collection)->$res : Object
+	var $check : Object
+	$check:=cs:C1710.ga_creditMemos.me.checkMemo($memo; $lines; $rows)
+	If (Not:C34($check.success))
+		$problems.push("memo "+$memo.reason+" refused: "+$check.errors.join(" "))
+		$res:=$check
+		return
+	End if
+	$res:=cs:C1710.ga_creditMemos.me.writeMemo($memo; $lines; $rows)
+	If (Not:C34($res.success))
+		$problems.push("memo "+$memo.reason+" not written: "+$res.errors.join(" "))
+	End if
 
 	// a shipped job on $po with a draft invoice of $total, for checkReceivePayment
 Function _paymentTestInvoice($po : cs:C1710.PurchaseOrderEntity; $customer : cs:C1710.CustomerEntity; $number : Text; $total : Real; $offset : Integer)->$invoice : cs:C1710.JobInvoiceEntity

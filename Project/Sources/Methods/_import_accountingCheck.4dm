@@ -16,6 +16,7 @@ var $assets : cs.AssetSelection
 var $credits : cs.CustomerPaymentSelection
 var $counter : cs.sfw_CounterEntity
 var $bankAccount : cs.GLAccountEntity
+var $memoCredits : cs.CreditMemoSelection
 var $ok : Boolean
 var $count : Integer
 var $value; $assetsSum; $liabilities; $equity : Real
@@ -77,6 +78,16 @@ If ($m.customerCredits#Null)
 	$ok:=$ok & _import_accountingCheckLine($lines; "Their amount"; $m.customerCredits.total; $value; Round($value-$m.customerCredits.total; 2)=0)
 Else
 	$lines.push("SKIPPED    Customer credits: the legacy export predates them (re-run _export_accounting)")
+End if
+
+// the credit memo credits not applied yet (orphan CM receivables, _import_openCreditMemos)
+If ($m.creditMemoCredits#Null)
+	$memoCredits:=ds.CreditMemo.query("isLegacy = :1 AND moreData.legacyCredit.periodEnd = :2 AND moreData.legacyCredit.closedByImportAt = null"; True; String($m.periodEnd))
+	$value:=Round($memoCredits.extract("moreData.legacyCredit.openBalance").sum(); 2)
+	$ok:=$ok & _import_accountingCheckLine($lines; "Credit memo credits (legacy)"; $m.creditMemoCredits.count; $memoCredits.length; $memoCredits.length=$m.creditMemoCredits.count)
+	$ok:=$ok & _import_accountingCheckLine($lines; "Their amount"; $m.creditMemoCredits.total; $value; Round($value-$m.creditMemoCredits.total; 2)=0)
+Else
+	$lines.push("SKIPPED    Credit memo credits: the legacy export predates them (re-run _export_accounting)")
 End if
 
 // customers, banks, assets
