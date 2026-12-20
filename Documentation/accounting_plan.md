@@ -1,0 +1,143 @@
+# Accounting plan
+
+The accounting module follows the way **QuickBooks** works (its workflows, documents and reports),
+applied to GoldenAltos' own data. The client does not use QuickBooks: there is no sync, export or
+import with it. The legacy app (`erp2020v18`) is the reference for what must not be lost.
+
+This plan merges three sources:
+- **[plan]** the phases agreed in November 2026;
+- **[legacy]** features the legacy app has (inventory of its accounting code, December 2026);
+- **[mockup]** the client's mockups (`GAC- Accounting MockupsNew.pptx`, 26 slides).
+
+Status: ✅ built · 🔧 built, needs a change · ⬜ to build · ❓ decision needed first.
+
+---
+
+## Done
+
+| Phase | Content | Status |
+|---|---|---|
+| 0 Ledger | Chart of accounts (`GLAccount`, roles by `defaultKey`), journal entries (manual and automatic, posted when a document is saved), register, trial balance, closing date, opening balance from legacy | ✅ |
+| 1a Invoices | Payment terms, post / unpost / void, credit hold (warning) | ✅ |
+| 1b Receive payment | Payments, partial payments, early-payment discount, leftover kept as customer credit, Undeposited Funds or straight to a bank | ✅ |
+| 1c Deposits | Make deposit (undeposited payments + other funds − bank fee), deposit slip, transfer between banks | ✅ |
+| 1d Credit memos | From an invoice or stand-alone, applied or kept as credit, print | ✅ |
+| 1f Legacy takeover | Export / import of open invoices, credits, payments, deposits, credit memos, with a check report | ✅ |
+
+**Carry-over (do first):** the end-to-end test on branch `test/qaas-pilot` found and fixed bugs
+(payments and deposits saved but not posted, risk of depositing twice, date edits, ...). Move those
+fixes to `feature/accounting` without the QAAS test scaffolding.
+
+---
+
+## Phase 0+ : chart of accounts additions [mockup]
+
+| Item | Notes | Status |
+|---|---|---|
+| **Type Details** under each type (Bank → Checking / Savings, Fixed Asset → Machinery & Equipment, Accumulated Depreciation, ...) | a second level of classification, used by reports and depreciation | ⬜ |
+| **Balance** column in the list | balance from the journal on today's date | ⬜ |
+| **Inactive accounts** hidden by default, with an "Inactive accounts" view | uses the existing `removed` flag | ⬜ |
+| Sub-account checkbox with Parent account shown only when ticked | fields exist (`subAccount`, `parentAccountName`) | 🔧 |
+| Print and Export the chart of accounts | | ⬜ |
+
+## Phase 1, customers: what is left
+
+| Step | Item | Source | Status |
+|---|---|---|---|
+| 1e | **Received Transactions** (open items): every customer document still open (invoices, credit memos, debit memos) with its open balance; filters Type and Customer; paid items drop off | [mockup] [legacy] | ⬜ |
+| 1e | **Sales Transactions**: every customer document including payments, with a status (Open, Partially paid, Paid, Applied, Unapplied, Closed); action "Receive payment" | [mockup] | ⬜ |
+| 1e | **A/R aging** by due date (current, 1–30, 31–60, 61–90, 90+), itemized and summary, compared with the A/R account | [plan] [legacy] | ⬜ |
+| 1e | **Customer statements**: print / PDF per customer, and e-mail them with the open invoices attached ("Auto AR") | [plan] [legacy] | ⬜ |
+| 1e | **Credit check**: automatic hold when over the credit limit or the overdue limit; warn before shipping | [plan] [legacy] | ❓ warn or block |
+| 1g | Self-checks in `_demo_check`: A/R account = open invoices − open credits | [plan] | ⬜ |
+| 1h | **Receive payment, Credits grid**: apply credit memos inside the payment (received = invoices − credits). Replaces the "Apply credit (no money)" method | [mockup] | 🔧 |
+| 1h | **Receive payment, Debits grid**: debit memos to collect | [mockup] | ⬜ |
+| 1h | Selecting invoices of **several customers** creates one payment per customer | [mockup] | ⬜ |
+| 1i | **Customer debit memo**: own number, from an invoice (lines filled in) or stand-alone, account per line, Dr A/R / Cr account, Applied status, print | [mockup] [legacy] | ⬜ |
+| 1j | **Deposit**: optional Customer filter on the payments to select; payee type (Customer / Supplier) and payee on other-funds lines | [mockup] | 🔧 |
+| 1j | **Deposit cash back**: part of the deposit kept as cash (account, memo, amount) | [mockup] | ⬜ |
+
+## Phase 2, suppliers (bill to pay)
+
+| Item | Source | Status |
+|---|---|---|
+| **Bills**: supplier invoices (legacy: buy-order lines with a supplier invoice number), posted Dr expense or stock / Cr A/P, due date from terms | [plan] [legacy] | ⬜ |
+| **Expense Transactions**: every supplier document with totals before tax and with tax; action "Pay bill" | [mockup] | ⬜ |
+| **Payables** (open items): open bills and supplier credits with open balance and "past due" | [mockup] [legacy] | ⬜ |
+| **Supplier credit** (supplier memo): numbered, lines with account, e.g. a discount received after payment | [mockup] [legacy] | ⬜ |
+| **Bill payment**: pick a supplier's open bills, apply its supplier credits (amount = bills − credits), Dr A/P / Cr bank; several suppliers selected → one payment each | [mockup] [legacy] | ⬜ |
+| Payment methods: check (number stored and printed, still a bill payment), credit card | [mockup] [legacy] | ⬜ |
+| **Check printing**: one check per supplier, batch printing, envelope | [mockup] [legacy] | ⬜ |
+| **Write check** for an expense without a bill (Dr expense or asset / Cr bank). Rule: a bill is never paid with a plain check; choosing a bill in a check opens the bill payment instead | [mockup] [legacy] | ⬜ |
+| Check register, void a check (legacy has no void) | [legacy] | ⬜ |
+| Early-payment discount on bills, list of discounts about to expire | [legacy] | ⬜ |
+| **Customer refunds** by check (left out of 1d) | [plan] | ⬜ |
+| **A/P aging** | [plan] [legacy] | ⬜ |
+| **1099**: yearly total paid per 1099 supplier | [legacy] | ❓ still needed? |
+| Legacy import of open bills and supplier credits, with a check line | [plan] | ⬜ |
+
+## Phase 3, fixed assets and inventory
+
+| Item | Source | Status |
+|---|---|---|
+| **Fixed asset card**: Asset #, Type, Supplier, Description, PO #, Purchase date, Original cost, Salvage, Life (tax life), Months in service, Book value, Current month depreciation, Accumulated depreciation, Scrapped, Divest date | [mockup] [legacy] | ⬜ |
+| **Depreciation**: straight line by month (cost ÷ life in months); Dr Depreciation expense <type> / Cr Accumulated depreciation <type>; automatic or manual, with a switch | [mockup] [legacy] | ❓ cost or cost − salvage |
+| Depreciation stops at the end of life or at the divest date; an asset fully depreciated but still in use stays active; archived only after disposal | [mockup] | ⬜ |
+| Depreciation history per asset; fixed asset list "as of" a month (replaces the Excel sheet, tag ranges allowed) | [mockup] | ⬜ |
+| **Asset sale or write-off** with the gain or loss; asset reconciliation with the GL | [legacy] | ⬜ |
+| Turning a purchase into an asset | [legacy] | ⬜ |
+| No tax depreciation | [mockup] | — |
+| **COGS** from inventory pulls; fabless WIP → finished goods | [plan] [legacy] | ⬜ |
+| **Inventory valuation** report at standard cost, and reconciliation with the GL | [legacy] | ⬜ |
+
+## Phase 4, banking
+
+| Item | Source | Status |
+|---|---|---|
+| **Bank reconciliation**: tick the statement lines against the books, adjusting entries, monthly status. Only the checking account is reconciled | [plan] [legacy] [mockup] | ⬜ |
+
+## Phase 5, reports
+
+A **Reporting** entry: list of reports, a preview tab, print and export [mockup]. Periods by month,
+quarter or year, accrual basis [legacy].
+
+| Report | Status |
+|---|---|
+| Journal entries, General ledger (by account, with split account and running balance), Trial balance | ✅ (as register / trial balance; GL report layout 🔧) |
+| Chart of accounts | ⬜ |
+| Balance sheet, Profit and Loss | ⬜ [plan] |
+| Statement of cash flows | ⬜ [mockup] [legacy] |
+| Audit log | ⬜ [mockup] |
+| A/R aging, Collections report, Customer balance summary, Invoice list, Sales by customer summary, Deposit detail | ⬜ [mockup] |
+| A/P aging summary, Bills and applied payments, Bill payment list, Unpaid bills, Vendor balance summary, Expenses by vendor summary, Check detail | ⬜ [mockup] |
+| Sales tax report | ⬜ [legacy] (see phase 6) |
+| Saved monthly and year-end statements | ⬜ [legacy] |
+| Account trends, days receivable / days payable | ⬜ [legacy] |
+| Year-end: retained earnings computed automatically (QuickBooks), replacing the legacy rollover | ⬜ [legacy] |
+| Consolidated statements across divisions | ❓ [legacy] still used? |
+| Cash-basis P&L | ❓ [legacy] (Designer-only experiment) |
+
+## Phase 6, other legacy features (new)
+
+| Item | What it is | Status |
+|---|---|---|
+| **Sales tax** | rates, tax collected per period, "pay sales tax", audit export | ❓ how much is needed |
+| **Recurring invoices**, hourly billing | invoices repeated every month (QuickBooks: recurring transactions) | ⬜ |
+| **Loans** | loan account, interest, statement (was "out of scope") | ❓ still used? |
+| **Multi-currency** | bank accounts and payments in another currency | ❓ still used? |
+| **Estimated income tax entries** | monthly federal and state tax entries | ❓ still used? |
+
+## Out of scope
+
+Payroll, budgets (legacy only has a sales forecast), bank feeds, any QuickBooks link,
+re-importing the legacy journal history.
+
+## Decisions waiting
+
+1. Credit hold: warn or block?
+2. Account for freight billed to customers.
+3. The A/R gap of 244,283.88 between legacy invoices and the A/R account: for the accountant.
+4. RMA → credit memo link: needs the QA module owners' OK.
+5. Receive payment: replace "Apply credit (no money)" by the mockup's Credits grid?
+6. Depreciation base: cost (mockup formula) or cost − salvage (the card has a Salvage field)?
+7. Which phase 6 items and which ❓ legacy reports are still used by the client.
