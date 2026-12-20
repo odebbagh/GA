@@ -40,7 +40,7 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	$entry.setItemListAction("Print selection"; "_ga_printInvoicesSelection")
 	
 	// select several posted invoices (Ctrl / Shift-click) to record one payment per customer
-	$entry.allowMultiSelectionInLB()
+	$entry.allowMultiSelectionInLB("###,###,##0 ^1;;"; "unit1:invoice selected"; "unitN:invoices selected"; "nbMinimum:2")  // sfw needs the counter (error without it)
 	$entry.setItemListAction("Receive payment for the selected invoices..."; "_ga_receiveSelectedInvoices"; "scope:oneOrMoreListItemsSelected")
 	
 	$entry.setItemAction("Print Invoice"; "_ga_printInvoice")

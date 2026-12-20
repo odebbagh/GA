@@ -29,7 +29,7 @@ local Function entryDefinition()->$entry : cs.sfw_definitionEntry
 
 	$entry.setItemAction("Pay this bill..."; "Bill_pay"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && (Form.current_item.kind=\"Bill\") && (Form.current_item.openAmount>0)")
 	$entry.setItemAction("Void the bill..."; "Bill_void"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canVoid")
-	$entry.allowMultiSelectionInLB()
+	$entry.allowMultiSelectionInLB("###,###,##0 ^1;;"; "unit1:bill selected"; "unitN:bills selected"; "nbMinimum:2")  // sfw needs the counter (error without it)
 	$entry.setItemListAction("Pay the selected bills..."; "_ga_paySelectedBills"; "scope:oneOrMoreListItemsSelected")
 
 	$view:=cs.sfw_definitionView.new("billsOpen"; "Unpaid bills"; "derivedFrom:main"; $entry)

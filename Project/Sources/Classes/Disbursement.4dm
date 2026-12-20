@@ -111,7 +111,7 @@ Function _common($entry : cs.sfw_definitionEntry; $addable : Boolean)
 
 	$entry.setItemAction("Print the check..."; "Disbursement_printCheck"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canPrint")
 	$entry.setItemAction("Void the payment..."; "Disbursement_void"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canVoid")
-	$entry.allowMultiSelectionInLB()
+	$entry.allowMultiSelectionInLB("###,###,##0 ^1;;"; "unit1:payment selected"; "unitN:payments selected"; "nbMinimum:2")  // sfw needs the counter (error without it)
 	$entry.setItemListAction("Print the selected checks..."; "Disbursement_printChecks"; "scope:oneOrMoreListItemsSelected")
 	$entry.setItemListAction("Print envelopes for the selected payments..."; "Disbursement_printEnvelopes"; "scope:oneOrMoreListItemsSelected")
 	$entry.setItemListAction("Print a test check for alignment..."; "Disbursement_printTestCheck")

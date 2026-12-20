@@ -81,7 +81,7 @@ Function _common($entry : cs.sfw_definitionEntry)
 	$entry.setItemAction("Open the document"; "SupplierTransaction_open"; "activateIf:(Form.current_item#Null)")
 	$entry.setItemAction("Pay bill..."; "SupplierTransaction_payBill"; "activateIf:(Form.current_item#Null) && (Form.current_item.kind=\"Bill\") && (Form.current_item.openBalance>0)")
 	// select several open bills (Ctrl / Shift-click) to pay them: one payment per supplier
-	$entry.allowMultiSelectionInLB()
+	$entry.allowMultiSelectionInLB("###,###,##0 ^1;;"; "unit1:row selected"; "unitN:rows selected"; "nbMinimum:2")  // sfw needs the counter (error without it)
 	$entry.setItemListAction("Pay the selected bills..."; "_ga_paySelectedBills"; "scope:oneOrMoreListItemsSelected")
 	$entry.setItemListAction("Payables aging report..."; "SupplierTransaction_aging")  // no "/" or "(" in a menu label
 	$entry.setItemListAction("Export to Excel..."; "SupplierTransaction_export")

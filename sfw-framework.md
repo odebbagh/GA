@@ -78,5 +78,7 @@ The live code is `Classes/sfw_foundations.4dm`: `Form.sfw` is an `sfw_item`, whi
   or Shift-click on the filter throws an error.
 - `Form.sfw.lb_items` is an entity selection. To add a row: `Form.sfw.lb_items:=Form.sfw.lb_items.copy().add($e)`
   (it may be shareable). Deleted items are removed by sfw.
+- `allowMultiSelectionInLB()` without arguments throws in `sfw_main.lb_items_counter_format` when the list opens
+  (no `counterSelected`). Always pass the counter: `("###,###,##0 ^1;;"; "unit1:row selected"; "unitN:rows selected"; "nbMinimum:2")`.
 - Dynamic rendering (documents tab): the mirrored function receives every event of its object, so test
   `Form event code`. Objects that come from an inherited form (e.g. `hTabBar`) keep their own method.

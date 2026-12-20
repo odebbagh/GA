@@ -71,7 +71,7 @@ Function _common($entry : cs.sfw_definitionEntry)
 	
 	$entry.setItemAction("Open the document"; "CustomerTransaction_open"; "activateIf:(Form.current_item#Null)")
 	// select several open invoices (Ctrl / Shift-click) to record one payment per customer
-	$entry.allowMultiSelectionInLB()
+	$entry.allowMultiSelectionInLB("###,###,##0 ^1;;"; "unit1:row selected"; "unitN:rows selected"; "nbMinimum:2")  // sfw needs the counter (error without it)
 	$entry.setItemListAction("Receive payment for the selected invoices..."; "_ga_receiveSelectedInvoices"; "scope:oneOrMoreListItemsSelected")
 	$entry.setItemListAction("Receivables aging report..."; "CustomerTransaction_aging")  // no "/" or "(" in a menu label: 4D reads "/R" as Ctrl+R, "(" greys the item
 	$entry.setItemListAction("Customer statement..."; "CustomerTransaction_statement")
