@@ -672,6 +672,7 @@ Function _entries_definition()
 	// Sales Transactions (CustomerTransaction.entryDefinition, the first one)
 	This:C1470._push_entry(ds:C1482.CustomerTransaction.receivedEntry())
 	This:C1470._push_entry(ds:C1482.Bill.creditsEntry())
+	This:C1470._push_entry(ds:C1482.SupplierTransaction.payablesEntry())
 	
 Function _profiles_definition()
 	$eQM:=ds:C1482.sfw_UserProfile.getAndCreateIfNotExist("qm"; "Quality Manager"; "autoCreation")

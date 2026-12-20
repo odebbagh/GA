@@ -1,7 +1,8 @@
 // ga_arReportDialog: the small window before the A/R aging report and the customer statements
 // (form ga_arReportDialog, opened by ask()): the date "as of", then for the aging itemized or
-// summary and Print / Excel, for a statement the customer and Print / PDF / E-mail.
-// Form: {mode: "aging" | "statement"; asOf; itemized; summary; customerUUID; customerName;
+// summary and Print / Excel, for a statement the customer and Print / PDF / E-mail. Mode "apAging"
+// is the same window for the A/P aging report (SupplierTransaction_aging).
+// Form: {mode: "aging" | "apAging" | "statement"; asOf; itemized; summary; customerUUID; customerName;
 // withInvoices; action: "print" | "excel" | "pdf" | "email"}
 singleton Class constructor
 	
@@ -33,10 +34,18 @@ Function formMethod()
 	
 Function redraw()
 	var $aging : Boolean
-	$aging:=(Form.mode="aging")
-	OBJECT SET TITLE(*; "title"; $aging ? "A/R aging report" : "Customer statement")
-	OBJECT SET TITLE(*; "note"; $aging ? "What customers owe on the date, sorted by how late it is (days after the due date)." : \
-		"The letter listing what the customer still owes on the date, with the aging and a reminder when something is past due.")
+	$aging:=(Form.mode="aging") || (Form.mode="apAging")
+	Case of 
+		: (Form.mode="apAging")
+			OBJECT SET TITLE(*; "title"; "A/P aging report")
+			OBJECT SET TITLE(*; "note"; "What we owe suppliers on the date, sorted by how late it is (days after the due date).")
+		: ($aging)
+			OBJECT SET TITLE(*; "title"; "A/R aging report")
+			OBJECT SET TITLE(*; "note"; "What customers owe on the date, sorted by how late it is (days after the due date).")
+		Else 
+			OBJECT SET TITLE(*; "title"; "Customer statement")
+			OBJECT SET TITLE(*; "note"; "The letter listing what the customer still owes on the date, with the aging and a reminder when something is past due.")
+	End case 
 	OBJECT SET TITLE(*; "pup_asOf"; String(Form.asOf))
 	OBJECT SET VISIBLE(*; "rItemized"; $aging)
 	OBJECT SET VISIBLE(*; "rSummary"; $aging)
