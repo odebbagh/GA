@@ -69,9 +69,9 @@ If ($range#Null)
 		Else
 			$row:=WP Table append row($table; String($num); \
 				$line.memo; \
-				"Other"; \
+				($line.kind="CashBack") ? "Cash back" : "Other"; \
 				($line.account=Null) ? "" : $line.account.label; \
-				String($line.amount; $money+";-"+$money))
+				String((($line.kind="CashBack") ? -1 : 1)*$line.amount; $money+";-"+$money))
 		End if
 	End for each
 	_wpFitColumns($table; New collection(1; 6.5; 2.5; 5.4; 3); "#000000")

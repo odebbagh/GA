@@ -260,7 +260,7 @@
 				},
 				"label_filterCustomer": {
 					"type": "text",
-					"text": "Customer name contains",
+					"text": "Customer",
 					"top": 184,
 					"left": 8,
 					"width": 174,
@@ -273,15 +273,18 @@
 					"left": 8,
 					"width": 174,
 					"height": 17,
-					"dataSource": "Form.bdFilterCustomer",
+					"dataSource": "Form.bdFilterCustomerName",
 					"dataSourceTypeHint": "text",
-					"enterable": true,
+					"enterable": false,
 					"focusable": true,
 					"borderStyle": "solid",
 					"events": [
-						"onAfterEdit"
+						"onClick",
+						"onGettingFocus",
+						"onMouseMove"
 					],
-					"method": "ObjectMethods/bd_filterCustomer.4dm"
+					"method": "ObjectMethods/bd_filterCustomer.4dm",
+					"placeholder": "All customers (click to choose)"
 				},
 				"label_filterUpTo": {
 					"type": "text",
@@ -405,10 +408,34 @@
 					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
 					"textAlign": "right"
 				},
+				"label_bdCashBack": {
+					"type": "text",
+					"text": "Cash back (kept as cash)",
+					"top": 380,
+					"left": 8,
+					"width": 174,
+					"height": 16,
+					"stroke": "#404040"
+				},
+				"bd_cashBack": {
+					"type": "input",
+					"top": 396,
+					"left": 8,
+					"width": 174,
+					"height": 17,
+					"dataSource": "Form.bdCashBackTotal",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right"
+				},
 				"label_bdTotal": {
 					"type": "text",
 					"text": "Deposit total",
-					"top": 380,
+					"top": 418,
 					"left": 8,
 					"width": 174,
 					"height": 16,
@@ -417,7 +444,7 @@
 				},
 				"bd_total": {
 					"type": "input",
-					"top": 396,
+					"top": 434,
 					"left": 8,
 					"width": 174,
 					"height": 17,
@@ -433,10 +460,10 @@
 				},
 				"bd_problems": {
 					"type": "input",
-					"top": 420,
+					"top": 458,
 					"left": 8,
 					"width": 174,
-					"height": 90,
+					"height": 60,
 					"dataSource": "Form.bdProblems",
 					"dataSourceTypeHint": "text",
 					"enterable": false,
@@ -449,10 +476,10 @@
 				},
 				"bd_help": {
 					"type": "input",
-					"top": 514,
+					"top": 522,
 					"left": 8,
 					"width": 174,
-					"height": 40,
+					"height": 36,
 					"dataSource": "Form.bdHelp",
 					"dataSourceTypeHint": "text",
 					"enterable": false,
@@ -480,12 +507,31 @@
 					"textPlacement": "right",
 					"method": "ObjectMethods/bActionRows.4dm"
 				},
-				"lb_bdRows": {
-					"type": "listbox",
+				"payments_header": {
+					"type": "rectangle",
 					"top": 91,
 					"left": 193,
 					"width": 900,
-					"height": 330,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_payments": {
+					"type": "text",
+					"top": 95,
+					"left": 203,
+					"width": 600,
+					"height": 17,
+					"text": "Payments waiting in Undeposited funds (tick the ones taken to the bank)",
+					"fontWeight": "bold"
+				},
+				"lb_bdRows": {
+					"type": "listbox",
+					"top": 115,
+					"left": 193,
+					"width": 900,
+					"height": 300,
 					"listboxType": "collection",
 					"focusable": true,
 					"movableRows": false,
@@ -615,22 +661,31 @@
 						"onDataChange"
 					]
 				},
+				"other_header": {
+					"type": "rectangle",
+					"top": 420,
+					"left": 193,
+					"width": 900,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
 				"Text_other": {
 					"type": "text",
 					"text": "Other money (not from Receive payment) - a negative amount is kept by the bank",
-					"top": 427,
-					"left": 193,
-					"width": 900,
-					"height": 16,
-					"stroke": "#000000",
+					"top": 424,
+					"left": 203,
+					"width": 700,
+					"height": 17,
 					"fontWeight": "bold"
 				},
 				"lb_boRows": {
 					"type": "listbox",
-					"top": 445,
+					"top": 444,
 					"left": 193,
 					"width": 900,
-					"height": 146,
+					"height": 110,
 					"listboxType": "collection",
 					"focusable": true,
 					"movableRows": false,
@@ -646,11 +701,41 @@
 					"columns": [
 						{
 							"header": {
+								"name": "Header_boPayeeType",
+								"text": "Payee type (click)"
+							},
+							"name": "Column_boPayeeType",
+							"width": 110,
+							"dataSource": "This.payeeType",
+							"dataSourceTypeHint": "text",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_boPayeeType"
+							},
+							"truncateMode": "withEllipsis"
+						},
+						{
+							"header": {
+								"name": "Header_boPayee",
+								"text": "Payee (click to choose)"
+							},
+							"name": "Column_boPayee",
+							"width": 200,
+							"dataSource": "This.payeeName",
+							"dataSourceTypeHint": "text",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_boPayee"
+							},
+							"truncateMode": "withEllipsis"
+						},
+						{
+							"header": {
 								"name": "Header_boAccount",
 								"text": "From account (click to choose)"
 							},
 							"name": "Column_boAccount",
-							"width": 320,
+							"width": 240,
 							"dataSource": "This.accountLabel",
 							"dataSourceTypeHint": "text",
 							"enterable": false,
@@ -665,7 +750,7 @@
 								"text": "Memo"
 							},
 							"name": "Column_boMemo",
-							"width": 360,
+							"width": 230,
 							"dataSource": "This.memo",
 							"dataSourceTypeHint": "text",
 							"enterable": true,
@@ -698,6 +783,113 @@
 						"onClick",
 						"onDataChange"
 					]
+				},
+				"cashBack_header": {
+					"type": "rectangle",
+					"top": 559,
+					"left": 193,
+					"width": 900,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_cashBack": {
+					"type": "text",
+					"top": 563,
+					"left": 203,
+					"width": 600,
+					"height": 17,
+					"text": "Cash back (part of the money kept as cash, not deposited)",
+					"fontWeight": "bold"
+				},
+				"cashBack_bkgd": {
+					"type": "rectangle",
+					"top": 583,
+					"left": 193,
+					"width": 900,
+					"height": 34,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"label_cashBackAccount": {
+					"type": "text",
+					"text": "Cash account",
+					"top": 592,
+					"left": 203,
+					"width": 90,
+					"height": 17
+				},
+				"pup_cashBackAccount": {
+					"type": "button",
+					"top": 589,
+					"left": 296,
+					"width": 260,
+					"height": 23,
+					"fontFamily": "System Font",
+					"fontSize": 13,
+					"focusable": false,
+					"text": " ",
+					"icon": "",
+					"popupPlacement": "linked",
+					"textPlacement": "right",
+					"style": "bevel",
+					"method": "ObjectMethods/pup_cashBackAccount.4dm",
+					"events": [
+						"onClick"
+					],
+					"textAlign": "left"
+				},
+				"label_cashBackMemo": {
+					"type": "text",
+					"text": "Memo",
+					"top": 592,
+					"left": 566,
+					"width": 50,
+					"height": 17
+				},
+				"bd_cashBackMemo": {
+					"type": "input",
+					"top": 592,
+					"left": 620,
+					"width": 250,
+					"height": 17,
+					"dataSource": "Form.bdCashBack.memo",
+					"dataSourceTypeHint": "text",
+					"enterable": true,
+					"focusable": true,
+					"borderStyle": "solid",
+					"events": [
+						"onDataChange"
+					],
+					"method": "ObjectMethods/bd_cashBackMemo.4dm"
+				},
+				"label_cashBackAmount": {
+					"type": "text",
+					"text": "Amount",
+					"top": 592,
+					"left": 880,
+					"width": 55,
+					"height": 17
+				},
+				"bd_cashBackAmount": {
+					"type": "input",
+					"top": 592,
+					"left": 938,
+					"width": 120,
+					"height": 17,
+					"dataSource": "Form.bdCashBack.amount",
+					"dataSourceTypeHint": "real",
+					"enterable": true,
+					"focusable": true,
+					"borderStyle": "solid",
+					"textAlign": "right",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;",
+					"events": [
+						"onDataChange"
+					],
+					"method": "ObjectMethods/bd_cashBackAmount.4dm"
 				}
 			}
 		}

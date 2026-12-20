@@ -91,7 +91,7 @@ local Function _writePanelRows()
 	If ($panel.bdRows=Null)
 		return
 	End if
-	$result:=cs.ga_banking.me.writeDeposit(This; $panel.bdRows; $panel.bdOther)
+	$result:=cs.ga_banking.me.writeDeposit(This; $panel.bdRows; $panel.bdOther; $panel.bdCashBack)
 	If (Not($result.success))
 		// the panel blocks Save while the deposit has a problem, so this is a safety net only
 		cs.sfw_dialog.me.alert("The deposit is saved but not in the books:\r"+$result.errors.join("\r")+"\r\rCancel your changes, or fix the problem and save again.")

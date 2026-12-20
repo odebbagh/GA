@@ -145,21 +145,57 @@ Function paymentRows($deposit : cs.BankDepositEntity; $all : Boolean)->$rows : C
 	End if
 	$rows:=$rows.orderBy("paymentDate asc, number asc")
 
-	// the rows of other money: {UUID_GLAccount; accountLabel; memo; amount}
+	// the rows of other money: {UUID_GLAccount; accountLabel; memo; amount; payeeType ("",
+	// "Customer" or "Supplier"); UUID_Payee; payeeName}. The payee is kept in the line's moreData
+	// and given to the journal line (UUID_Customer / UUID_Supplier).
 Function otherRows($deposit : cs.BankDepositEntity)->$rows : Collection
 	var $line : cs.BankDepositLineEntity
+	var $row : Object
 	$rows:=New collection
 	If ($deposit=Null)
 		return
 	End if
 	For each ($line; ds.BankDepositLine.query("UUID_BankDeposit = :1 AND kind = :2"; This._uuidOr($deposit.UUID); "Other").orderBy("lineNum asc"))
-		$rows.push(New object("UUID_GLAccount"; $line.UUID_GLAccount; "accountLabel"; ($line.account=Null) ? "" : $line.account.label; "memo"; $line.memo; "amount"; $line.amount))
+		$row:=New object("UUID_GLAccount"; $line.UUID_GLAccount; "accountLabel"; ($line.account=Null) ? "" : $line.account.label; "memo"; $line.memo; "amount"; $line.amount; \
+			"payeeType"; ""; "UUID_Payee"; This._noUUID; "payeeName"; "")
+		If ($line.moreData#Null) && (String($line.moreData.payeeType)#"")
+			This.setPayee($row; String($line.moreData.payeeType); String($line.moreData.payeeUUID))
+		End if
+		$rows.push($row)
 	End for each
+
+	// sets the payee of an other-money row: $type "Customer" or "Supplier" ("" : none)
+Function setPayee($row : Object; $type : Text; $uuid : Text)
+	var $payee : Object
+	$row.payeeType:=$type
+	$row.UUID_Payee:=This._uuidOr($uuid)
+	$row.payeeName:=""
+	If ($type="") || cs.sfw_string.me.isAnEmptyUUID($row.UUID_Payee)
+		return
+	End if
+	$payee:=ds[$type].get($row.UUID_Payee)
+	$row.payeeName:=($payee=Null) ? "?" : String($payee.name)
+
+	// The cash back of a deposit: part of the money taken to the bank kept as cash (QuickBooks
+	// "Cash back goes to"): {UUID_GLAccount; accountLabel; memo; amount}, a line of kind "CashBack"
+Function cashBackRow($deposit : cs.BankDepositEntity)->$row : Object
+	var $line : cs.BankDepositLineEntity
+	$row:=New object("UUID_GLAccount"; This._noUUID; "accountLabel"; ""; "memo"; ""; "amount"; 0)
+	If ($deposit=Null)
+		return
+	End if
+	$line:=ds.BankDepositLine.query("UUID_BankDeposit = :1 AND kind = :2"; This._uuidOr($deposit.UUID); "CashBack").first()
+	If ($line#Null)
+		$row.UUID_GLAccount:=$line.UUID_GLAccount
+		$row.accountLabel:=($line.account=Null) ? "" : $line.account.label
+		$row.memo:=$line.memo
+		$row.amount:=Round($line.amount; 2)
+	End if
 
 	// a new row of other money; $feeLine: a bank fee (the account with the role DefaultBankFees)
 Function newOtherRow($feeLine : Boolean)->$row : Object
 	var $account : cs.GLAccountEntity
-	$row:=New object("UUID_GLAccount"; This._noUUID; "accountLabel"; ""; "memo"; ""; "amount"; 0)
+	$row:=New object("UUID_GLAccount"; This._noUUID; "accountLabel"; ""; "memo"; ""; "amount"; 0; "payeeType"; ""; "UUID_Payee"; This._noUUID; "payeeName"; "")
 	If ($feeLine)
 		$account:=cs.ga_ledger.me.defaultAccount("DefaultBankFees"; "")
 		If ($account#Null)
@@ -169,10 +205,14 @@ Function newOtherRow($feeLine : Boolean)->$row : Object
 		$row.memo:="Bank fee"
 	End if
 
-	// the payment rows ticked, the other rows that are not blank, and the totals
-Function totals($rows : Collection; $others : Collection)->$totals : Object
+	// the payment rows ticked, the other rows that are not blank, the cash back, and the totals
+	// (total: what the bank receives)
+Function totals($rows : Collection; $others : Collection; $cashBack : Object)->$totals : Object
 	var $row : Object
-	$totals:=New object("payments"; 0; "paymentCount"; 0; "other"; 0; "fees"; 0; "total"; 0)
+	$totals:=New object("payments"; 0; "paymentCount"; 0; "other"; 0; "fees"; 0; "cashBack"; 0; "total"; 0)
+	If ($cashBack#Null)
+		$totals.cashBack:=Round(Num($cashBack.amount); 2)
+	End if
 	For each ($row; $rows || New collection)
 		If (Bool($row.selected))
 			$totals.payments:=$totals.payments+Num($row.amount)
@@ -189,14 +229,14 @@ Function totals($rows : Collection; $others : Collection)->$totals : Object
 	$totals.payments:=Round($totals.payments; 2)
 	$totals.other:=Round($totals.other; 2)
 	$totals.fees:=Round($totals.fees; 2)
-	$totals.total:=Round($totals.payments+$totals.other-$totals.fees; 2)
+	$totals.total:=Round($totals.payments+$totals.other-$totals.fees-$totals.cashBack; 2)
 
 
 	// MARK: - Deposit: check, write, post, void
 
 	// The problems of a deposit about to be saved with these rows. $result: {success; errors;
 	// warnings; totals}
-Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $others : Collection)->$result : Object
+Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $others : Collection; $cashBack : Object)->$result : Object
 	var $errors; $warnings : Collection
 	var $row : Object
 	var $date : Date
@@ -213,7 +253,7 @@ Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 	$warnings:=New collection
 	$rows:=$rows || New collection
 	$others:=$others || New collection
-	$totals:=This.totals($rows; $others)
+	$totals:=This.totals($rows; $others; $cashBack)
 	$depositUUID:=This._uuidOr($deposit.UUID)
 	$date:=$deposit.depositDate
 
@@ -291,16 +331,44 @@ Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 			: ($row.amount=0)
 				$errors.push("Other money, line "+String($num)+": type the amount (negative for a fee).")
 		End case
+		If (String($row.payeeType)#"") && cs.sfw_string.me.isAnEmptyUUID(String($row.UUID_Payee))
+			$errors.push("Other money, line "+String($num)+": choose the "+Lowercase(String($row.payeeType))+" (click the Payee column), or set the payee type back to none.")
+		End if
 	End for each
 
+	// the cash back
+	If ($cashBack#Null)
+		$cashBack.amount:=Round(Num($cashBack.amount); 2)
+		$account:=Null
+		If (Not(cs.sfw_string.me.isAnEmptyUUID(String($cashBack.UUID_GLAccount))))
+			$account:=ds.GLAccount.get($cashBack.UUID_GLAccount)
+		End if
+		Case of
+			: ($cashBack.amount<0)
+				$errors.push("Cash back: the amount is never negative.")
+			: ($cashBack.amount=0)
+			: ($account=Null)
+				$errors.push("Cash back: choose the account the cash goes to (e.g. Petty cash).")
+			: ($account.removed)
+				$errors.push("Cash back: account "+$account.label+" is inactive.")
+			: ($bank#Null) && ($account.UUID=$bank.UUID)
+				$errors.push("Cash back: the account is the bank itself.")
+			: ($account.defaultKey="UndepositedFunds")
+				$errors.push("Cash back: the cash cannot go back to "+$account.label+".")
+		End case
+	End if
+
 	Case of
-		: ($totals.paymentCount=0) && ($totals.other=0) && ($totals.fees=0)
+		: ($totals.paymentCount=0) && ($totals.other=0) && ($totals.fees=0) && ($totals.cashBack=0)
 			$errors.push("Tick the payments taken to the bank, or add other money.")
 		: ($totals.total<=0)
 			$errors.push("The deposit total is "+String($totals.total; This._money)+": the bank must receive something. A fee larger than the money deposited is a journal entry.")
 	End case
 	If ($totals.fees>0)
-		$warnings.push(String($totals.fees; This._money)+" kept by the bank (fees or cash back).")
+		$warnings.push(String($totals.fees; This._money)+" kept by the bank (fees).")
+	End if
+	If ($totals.cashBack>0)
+		$warnings.push(String($totals.cashBack; This._money)+" kept as cash: the bank receives "+String($totals.total; This._money)+".")
 	End if
 
 	$result:=New object("success"; $errors.length=0; "errors"; $errors; "warnings"; $warnings; "totals"; $totals)
@@ -308,7 +376,7 @@ Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 	// Writes the lines of the deposit from the rows (ticked payments, other money that is not
 	// blank), its total and status, saves it and posts it. Call it inside a transaction (the
 	// panel's, or your own), after checkDeposit. $result: {success; errors}
-Function writeDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $others : Collection)->$result : Object
+Function writeDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $others : Collection; $cashBack : Object)->$result : Object
 	var $row : Object
 	var $eLine : cs.BankDepositLineEntity
 	var $existing : cs.BankDepositLineSelection
@@ -324,7 +392,7 @@ Function writeDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 	If ($deposit.number=0)
 		$deposit.number:=ds.sfw_Counter.getNextValue("BankDeposit")
 	End if
-	$deposit.total:=This.totals($rows; $others).total
+	$deposit.total:=This.totals($rows; $others; $cashBack).total
 	$deposit.status:="Posted"
 	If ($deposit.postedStmp=0)
 		$deposit.postedStmp:=cs.sfw_stmp.me.now()
@@ -375,12 +443,33 @@ Function writeDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 		$eLine.memo:=String($row.memo)
 		$eLine.lineNum:=$num
 		$eLine.moreData:=New object
+		If (String($row.payeeType)#"")
+			$eLine.moreData.payeeType:=String($row.payeeType)
+			$eLine.moreData.payeeUUID:=This._uuidOr($row.UUID_Payee)
+		End if
 		$save:=$eLine.save()
 		If (Not($save.success))
 			$result.success:=False
 			$result.errors.push("Other money line "+String($num)+" could not be saved: "+String($save.statusText))
 		End if
 	End for each
+	If ($cashBack#Null) && (Round(Num($cashBack.amount); 2)>0)
+		$num:=$num+1
+		$eLine:=ds.BankDepositLine.new()
+		$eLine.UUID_BankDeposit:=$deposit.UUID
+		$eLine.kind:="CashBack"
+		$eLine.UUID_CustomerPayment:=This._noUUID
+		$eLine.UUID_GLAccount:=This._uuidOr($cashBack.UUID_GLAccount)
+		$eLine.amount:=Round(Num($cashBack.amount); 2)
+		$eLine.memo:=String($cashBack.memo)
+		$eLine.lineNum:=$num
+		$eLine.moreData:=New object
+		$save:=$eLine.save()
+		If (Not($save.success))
+			$result.success:=False
+			$result.errors.push("The cash back line could not be saved: "+String($save.statusText))
+		End if
+	End if
 	If ($result.success)
 		$result:=This.postDeposit($deposit)
 	End if
@@ -571,6 +660,7 @@ Function _words($n : Integer)->$text : Text
 
 	// the ga_ledger.post spec of a saved deposit (lines read from the database)
 Function _depositSpec($deposit : cs.BankDepositEntity)->$spec : Object
+	var $jLine : Object
 	var $lines : Collection
 	var $line : cs.BankDepositLineEntity
 	var $payment : cs.CustomerPaymentEntity
@@ -581,6 +671,12 @@ Function _depositSpec($deposit : cs.BankDepositEntity)->$spec : Object
 	$text:="Deposit #"+String($deposit.number)+(($deposit.bankAccount=Null) ? "" : " - "+$deposit.bankAccount.label)
 	$lines:=New collection
 	For each ($line; ds.BankDepositLine.query("UUID_BankDeposit = :1"; $deposit.UUID).orderBy("lineNum asc"))
+		If ($line.kind="CashBack")
+			// kept as cash: Dr the cash account, the bank receives that much less
+			$total:=$total-$line.amount
+			$lines.push(New object("UUID_GLAccount"; $line.UUID_GLAccount; "debit"; Round($line.amount; 2); "credit"; 0; "memo"; "Cash back"+(($line.memo="") ? "" : " - "+$line.memo)))
+			continue
+		End if
 		$total:=$total+$line.amount
 		If ($line.kind="Payment")
 			$payment:=$line.payment
@@ -592,10 +688,20 @@ Function _depositSpec($deposit : cs.BankDepositEntity)->$spec : Object
 				"memo"; "Payment #"+String($payment.number)+" - "+$customerName+(($payment.reference="") ? "" : " - "+$payment.reference); "UUID_Customer"; $payment.UUID_Customer))
 		Else
 			If ($line.amount>=0)
-				$lines.push(New object("UUID_GLAccount"; $line.UUID_GLAccount; "debit"; 0; "credit"; Round($line.amount; 2); "memo"; $line.memo))
+				$jLine:=New object("UUID_GLAccount"; $line.UUID_GLAccount; "debit"; 0; "credit"; Round($line.amount; 2); "memo"; $line.memo)
 			Else
-				$lines.push(New object("UUID_GLAccount"; $line.UUID_GLAccount; "debit"; Round(-$line.amount; 2); "credit"; 0; "memo"; $line.memo))
+				$jLine:=New object("UUID_GLAccount"; $line.UUID_GLAccount; "debit"; Round(-$line.amount; 2); "credit"; 0; "memo"; $line.memo)
 			End if
+			// the payee (Customer / Supplier) follows the amount in the books
+			If ($line.moreData#Null)
+				Case of
+					: (String($line.moreData.payeeType)="Customer")
+						$jLine.UUID_Customer:=String($line.moreData.payeeUUID)
+					: (String($line.moreData.payeeType)="Supplier")
+						$jLine.UUID_Supplier:=String($line.moreData.payeeUUID)
+				End case
+			End if
+			$lines.push($jLine)
 		End if
 	End for each
 	If (Round($total; 2)#0)
@@ -628,7 +734,7 @@ Function _paymentRow($payment : cs.CustomerPaymentEntity; $selected : Boolean)->
 		"memo"; $payment.memo)
 
 Function _isBlankOther($row : Object)->$blank : Boolean
-	$blank:=cs.sfw_string.me.isAnEmptyUUID(String($row.UUID_GLAccount)) && (Round(Num($row.amount); 2)=0) && (String($row.memo)="")
+	$blank:=cs.sfw_string.me.isAnEmptyUUID(String($row.UUID_GLAccount)) && (Round(Num($row.amount); 2)=0) && (String($row.memo)="") && (String($row.payeeType)="")
 
 Function _uuidOr($value : Variant)->$uuid : Text
 	$uuid:=String($value)
