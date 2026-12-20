@@ -22,7 +22,7 @@ Case of
 		$doc:=cs.ga_apReports.me.agingDocument($items; $ask.asOf; $ask.summary)
 		PRINT SETTINGS(2)
 		If (OK=1)
-			WP PRINT($doc; *)
+			WP PRINT($doc)
 		End if
 	: ($ask.action="excel")
 		$rows:=cs.ga_apReports.me.agingRows($items; $ask.summary)

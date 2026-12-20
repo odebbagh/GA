@@ -276,13 +276,17 @@ Function useCredits($bills : Collection; $credits : Collection)
 
 	// the money paid by the payment with these rows
 Function amountOf($payment : cs.DisbursementEntity; $bills : Collection; $credits : Collection; $expenses : Collection; $refunds : Collection)->$amount : Real
+	$bills:=$bills || New collection
+	$credits:=$credits || New collection
+	$expenses:=$expenses || New collection
+	$refunds:=$refunds || New collection
 	Case of
 		: ($payment.kind="BillPayment")
-			$amount:=Round(($bills || New collection).sum("apply")-($credits || New collection).sum("use"); 2)
+			$amount:=Round($bills.sum("apply")-$credits.sum("use"); 2)
 		: ($payment.kind="Check")
-			$amount:=Round(($expenses || New collection).sum("amount"); 2)
+			$amount:=Round($expenses.sum("amount"); 2)
 		: ($payment.kind="Refund")
-			$amount:=Round(($refunds || New collection).sum("refund"); 2)
+			$amount:=Round($refunds.sum("refund"); 2)
 	End case
 
 

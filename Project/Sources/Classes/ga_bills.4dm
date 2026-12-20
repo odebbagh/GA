@@ -356,7 +356,10 @@ Function buyOrdersFor($bill : cs.BillEntity)->$rows : Collection
 	// Links the bill to a buy order: supplier, division, terms, and its lines to bill (added after
 	// the lines already there that do not come from that order). $bo Null: no buy order. Not saved.
 Function linkBuyOrder($bill : cs.BillEntity; $bo : cs.BuyingOrderEntity; $lines : Collection)->$lines2 : Collection
-	$lines2:=($lines || New collection).query("UUID_BuyingOrderLine = :1 OR UUID_BuyingOrderLine = :2"; This._noUUID; "")
+	If ($lines=Null)
+		$lines:=New collection
+	End if
+	$lines2:=$lines.query("UUID_BuyingOrderLine = :1 OR UUID_BuyingOrderLine = :2"; This._noUUID; "")
 	If ($bo=Null)
 		$bill.UUID_BuyingOrder:=This._noUUID
 		This.setTerms($bill)

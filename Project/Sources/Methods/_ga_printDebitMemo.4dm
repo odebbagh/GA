@@ -84,5 +84,5 @@ _wpFill($template; $context)
 
 PRINT SETTINGS(2)
 If (OK=1)
-	WP PRINT($template; *)
+	WP PRINT($template)
 End if

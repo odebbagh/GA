@@ -73,7 +73,7 @@ Function printTestCheck($bank : cs.GLAccountEntity)
 	$doc:=This._document($bank; New object("payee"; "PAYEE NAME"; "address"; "Street\rCity, ST 00000"; "date"; Current date; \
 		"amount"; 1234.56; "checkNumber"; 999; "memo"; "TEST - DO NOT DEPOSIT"; "rows"; New collection(\
 		New object("cells"; New collection("INV-TEST"; "BO 1"; String(Current date); "1,234.56"; ""; ""; "1,234.56")))))
-	WP PRINT($doc; *)
+	WP PRINT($doc)
 
 	// the envelopes (US #10, 9.5 x 4.125 inches, landscape): the company top left, the payee
 	// name and address in the window place

@@ -854,7 +854,7 @@ Function _spec($memo : cs:C1710.CreditMemoEntity)->$spec : Object
 	// the items of $items made by a payment (moreData.paymentUUID)
 Function _byPayment($items : cs:C1710.CMItemSelection)->$made : cs:C1710.CMItemSelection
 	var $item : cs:C1710.CMItemEntity
-	$made:=$items.newSelection()
+	$made:=ds:C1482.CMItem.newSelection()
 	For each ($item; $items)
 		If ($item.moreData#Null:C1517) && (String:C10($item.moreData.paymentUUID)#"")
 			$made.add($item)
