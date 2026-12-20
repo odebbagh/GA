@@ -47,21 +47,20 @@ Case of
 		$term:=cs.ga_invoicePosting.me.termOf($customer)
 		$due:=($term=Null) ? Add to date($date; 0; 0; 30) : $term.dueDate($date)
 		$income:=cs.ga_invoicePosting.me.incomeAccount($invoice.job)
-		$message:="Post invoice "+$invoice.invoiceNumber+" to the books?\r\r"
-		$message+=$customer.name+" will owe "+String($amounts.total; $money)+", due "+String($due)+" ("+(($term=Null) ? "30 days, no term" : $term.label)+").\r\r"
-		$message+="Entry dated "+String($date)+":\r"
-		$message+="  Accounts receivable  debit "+String($amounts.total; $money)+"\r"
-		$message+="  "+(($income.create) ? $income.name+" (new account)" : $income.account.label)+"  credit "+String($amounts.income; $money)+"\r"
+		// the sfw confirm box shows about 5 lines: no blank lines, warnings first, the entry on one line
+		$message:="Post invoice "+$invoice.invoiceNumber+" to the books? "+$customer.name+" will owe "+String($amounts.total; $money)+", due "+String($due)+" ("+(($term=Null) ? "30 days, no term" : $term.label)+")."
+		If ($check.warnings.length>0)
+			$message+="\rWarning: "+$check.warnings.join("; ")
+		End if 
+		$message+="\rEntry of "+String($date)+": Accounts receivable debit "+String($amounts.total; $money)
+		$message+=" / "+(($income.create) ? $income.name+" (new account)" : $income.account.label)+" credit "+String($amounts.income; $money)
 		If ($amounts.freight#0)
-			$message+="  Freight billed  credit "+String($amounts.freight; $money)+"\r"
+			$message+=" / Freight billed credit "+String($amounts.freight; $money)
 		End if 
 		If ($amounts.tax#0)
-			$message+="  Sales tax payable  credit "+String($amounts.tax; $money)+"\r"
+			$message+=" / Sales tax payable credit "+String($amounts.tax; $money)
 		End if 
-		$message+="\rThe job is marked invoiced and "+$poText+" billed +"+String($amounts.total; $money)+"."
-		If ($check.warnings.length>0)
-			$message+="\r\rWarning:\r- "+$check.warnings.join("\r- ")
-		End if 
+		$message+=".\rThe job is marked invoiced and "+$poText+" billed +"+String($amounts.total; $money)+"."
 		If (Not(cs.sfw_dialog.me.confirm($message; "Post"; "Cancel")))
 			return 
 		End if 

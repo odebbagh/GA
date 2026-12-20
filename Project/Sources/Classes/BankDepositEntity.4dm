@@ -80,12 +80,18 @@ local Function afterSave()
 local Function isDeletable()->$isDeletable : Boolean
 	$isDeletable:=False
 
+	// the panel's Form: the sfw save callbacks run in the main form, where the panel is the subform
+	// bound to Form.subForm (its rows are there); from the panel itself, Form is already it
+local Function _panelForm()->$form : Object
+	$form:=(Form:C1466.subForm#Null:C1517) ? Form:C1466.subForm : Form:C1466
+
 local Function _writePanelRows()
 	var $result : Object
-	If (Form.bdRows=Null)
+	var $panel : Object:=This._panelForm()
+	If ($panel.bdRows=Null)
 		return
 	End if
-	$result:=cs.ga_banking.me.writeDeposit(This; Form.bdRows; Form.bdOther)
+	$result:=cs.ga_banking.me.writeDeposit(This; $panel.bdRows; $panel.bdOther)
 	If (Not($result.success))
 		// the panel blocks Save while the deposit has a problem, so this is a safety net only
 		cs.sfw_dialog.me.alert("The deposit is saved but not in the books:\r"+$result.errors.join("\r")+"\r\rCancel your changes, or fix the problem and save again.")

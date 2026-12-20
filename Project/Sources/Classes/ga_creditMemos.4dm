@@ -82,7 +82,11 @@ Function startingCredit($memo : cs:C1710.CreditMemoEntity)->$amount : Real
 
 	// the applications of the memo to invoices (the old legacy rows have no UUID_JobInvoice)
 Function applicationsOf($memoUUID : Text)->$items : cs:C1710.CMItemSelection
-	$items:=ds:C1482.CMItem.query("UUID_CreditMemo = :1 AND UUID_JobInvoice # :2"; $memoUUID; This:C1470._noUUID)
+	// "UUID_JobInvoice # :2" with the empty UUID returns nothing (4D treats "0"*32 as null for a UUID
+	// link): take the memo's rows, then remove those with no invoice
+	var $all : cs:C1710.CMItemSelection
+	$all:=ds:C1482.CMItem.query("UUID_CreditMemo = :1"; $memoUUID)
+	$items:=$all.minus($all.query("UUID_JobInvoice = :1 OR UUID_JobInvoice = null"; This:C1470._noUUID))
 
 	// what is applied to invoices
 Function appliedAmount($memo : cs:C1710.CreditMemoEntity)->$amount : Real

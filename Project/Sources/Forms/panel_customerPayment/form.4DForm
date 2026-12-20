@@ -15,6 +15,7 @@
 		"onLoad",
 		"onPageChange",
 		"onValidate",
+		"onDataChange",
 		"onClick",
 		"onDoubleClick",
 		"onOutsideCall",

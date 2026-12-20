@@ -30,6 +30,10 @@ Function formMethod()
 	// can only be asked once per event: it remembers the item it has seen)
 	Form:C1466.notEditable:=(Form:C1466.current_item#Null:C1517) && (String:C10(Form:C1466.situation.mode)#"add") && (String:C10(Form:C1466.situation.mode)#"duplicate") && Not:C34(Form:C1466.current_item.isEditable)
 	Form:C1466.sfw.panelFormMethod()
+	// sfw sets canValidate to True on a data change: the panel's own checks decide again
+	If (FORM Event:C1606.code=On Data Change:K2:15)
+		This:C1470.updateTotals()
+	End if 
 	If (Form:C1466.sfw.updateOfPanelNeeded())
 		This:C1470.loadLines()
 	End if
@@ -280,6 +284,8 @@ Function _editable()->$editable : Boolean
 
 Function entryField_date()
 	If (FORM Event:C1606.code=On Data Change:K2:15)
+		// the date is a computed attribute (a stamp behind it): tell sfw the record changed, or Accept stays off
+		This:C1470._activate_save_cancel_button()
 		This:C1470.updateTotals()
 	End if
 

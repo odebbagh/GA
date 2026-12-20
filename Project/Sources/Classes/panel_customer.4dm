@@ -456,7 +456,7 @@ Function drawPup_paymentTerm()
 	Form:C1466.arBalanceText:=""
 	If (Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID(String:C10(Form:C1466.current_item.UUID))))
 		$owed:=cs:C1710.ga_receivables.me.customerOwed(Form:C1466.current_item.UUID)
-		$credit:=cs:C1710.ga_receivables.me.customerCredit(Form:C1466.current_item.UUID; "")
+		$credit:=cs:C1710.ga_receivables.me.customerCredit(Form:C1466.current_item.UUID; "")+cs:C1710.ga_receivables.me.customerMemoCredit(Form:C1466.current_item.UUID)
 		Form:C1466.arBalanceText:="Owes "+String:C10($owed; "###,###,##0.00")+(($credit#0) ? "  -  credit "+String:C10($credit; "###,###,##0.00") : "")
 	End if
 	$term:=Form:C1466.current_item.paymentTerm

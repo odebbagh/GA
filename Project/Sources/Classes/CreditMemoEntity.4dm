@@ -93,8 +93,9 @@ local Function beforeSaveCreation()
 	End if
 
 local Function beforeSave()
-	If (Form:C1466.cmLines#Null:C1517)
-		This:C1470.cmTotal:=cs:C1710.ga_creditMemos.me.totals(This:C1470; Form:C1466.cmLines).total
+	var $panel : Object:=This:C1470._panelForm()
+	If ($panel.cmLines#Null:C1517)
+		This:C1470.cmTotal:=cs:C1710.ga_creditMemos.me.totals(This:C1470; $panel.cmLines).total
 	End if
 
 local Function afterCreation()
@@ -109,12 +110,18 @@ local Function afterSave()
 local Function isDeletable()->$isDeletable : Boolean
 	$isDeletable:=False:C215
 
+	// the panel's Form: the sfw save callbacks run in the main form, where the panel is the subform
+	// bound to Form.subForm (its rows are there); from the panel itself, Form is already it
+local Function _panelForm()->$form : Object
+	$form:=(Form:C1466.subForm#Null:C1517) ? Form:C1466.subForm : Form:C1466
+
 local Function _writePanelRows()
 	var $result : Object
-	If (Form:C1466.cmLines=Null:C1517)
+	var $panel : Object:=This:C1470._panelForm()
+	If ($panel.cmLines=Null:C1517)
 		return
 	End if
-	$result:=cs:C1710.ga_creditMemos.me.writeMemo(This:C1470; Form:C1466.cmLines; Form:C1466.cmRows)
+	$result:=cs:C1710.ga_creditMemos.me.writeMemo(This:C1470; $panel.cmLines; $panel.cmRows)
 	If (Not:C34($result.success))
 		// the panel blocks Save while the memo has a problem, so this is a safety net only
 		cs:C1710.sfw_dialog.me.alert("The credit memo is saved but not in the books:\r"+$result.errors.join("\r")+"\r\rCancel your changes, or fix the problem and save again.")

@@ -24,7 +24,7 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	$entry.setIcon("image/entry/creditMemo-white-50x50.png")
 
 	$entry.setSearchboxField("reason")
-	$entry.setSearchField("attribute:cmNum"; "tag:Number"; "placeholder:cmNum"; "popupDescription:the credit memo number")
+	$entry.setSearchField("path:cmNum"; "tag:Number"; "placeholder:cmNum"; "popupDescription:the credit memo number")
 	$entry.setSearchField("path:customer.name"; "tag:Customer"; "placeholder:customerName"; "popupDescription:the customer name")
 	$entry.setSearchField("path:invoice.invoiceNumber"; "tag:Invoice"; "placeholder:invoiceNumber"; "popupDescription:the invoice it credits")
 

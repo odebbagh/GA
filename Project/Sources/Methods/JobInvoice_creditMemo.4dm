@@ -14,7 +14,7 @@ var $memo : cs.CreditMemoEntity
 var $answer; $check; $result; $amounts; $row : Object
 var $lines; $rows : Collection
 var $amount; $tax; $billed; $open : Real
-var $money : Text
+var $money; $text : Text
 
 If (Form.current_item=Null)
 	return
@@ -40,7 +40,14 @@ $answer:=cs.sfw_dialog.me.request("Credit memo on invoice "+$invoice.invoiceNumb
 If (Not(Bool($answer.ok)))
 	return
 End if
-$amount:=Round(Num(Replace string(String($answer.answer); ","; "")); 2)
+// "400,00" (decimal comma, as String() writes it on a French PC) or "1,250.50": the last , or . is the decimals
+$text:=Replace string(Replace string(String($answer.answer); " "; ""); Char(160); "")
+If (Position(","; $text)>0) && (Position("."; $text)=0)
+	$text:=Replace string($text; ","; ".")
+Else 
+	$text:=Replace string($text; ","; "")
+End if 
+$amount:=Round(Num($text; "."); 2)
 Case of
 	: ($amount<=0)
 		cs.sfw_dialog.me.alert("The amount must be more than 0.")

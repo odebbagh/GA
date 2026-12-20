@@ -87,7 +87,12 @@ Function pickBank($selectedUUID : Text; $excludeUUID : Text)->$choice : Text
 Function waitingPayments($excludeDepositUUID : Text)->$payments : cs.CustomerPaymentSelection
 	var $deposited : cs.BankDepositLineSelection
 	$payments:=ds.CustomerPayment.query("status = :1 AND isLegacy = :2 AND amount > :3 AND depositAccount.defaultKey = :4"; "Posted"; False; 0; "UndepositedFunds")
-	$deposited:=ds.BankDepositLine.query("kind = :1 AND deposit.status # :2 AND UUID_BankDeposit # :3"; "Payment"; "Void"; This._uuidOr($excludeDepositUUID))
+	// "UUID_BankDeposit # :3" with the empty UUID returns nothing (4D treats "0"*32 as null for a UUID):
+	// the lines of the excluded deposit are taken away afterwards
+	$deposited:=ds.BankDepositLine.query("kind = :1 AND deposit.status # :2"; "Payment"; "Void")
+	If (Not(cs.sfw_string.me.isAnEmptyUUID(String($excludeDepositUUID))))
+		$deposited:=$deposited.minus($deposited.query("UUID_BankDeposit = :1"; $excludeDepositUUID))
+	End if
 	$payments:=$payments.minus($deposited.payment)
 
 	// the deposit line that took $payment to the bank (in a deposit that is not void), or Null
@@ -198,6 +203,7 @@ Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 	var $bank; $account : cs.GLAccountEntity
 	var $payment : cs.CustomerPaymentEntity
 	var $line : cs.BankDepositLineEntity
+	var $inDeposits : cs.BankDepositLineSelection
 	var $old : cs.BankDepositEntity
 	var $totals : Object
 	var $num : Integer
@@ -253,7 +259,9 @@ Function checkDeposit($deposit : cs.BankDepositEntity; $rows : Collection; $othe
 			: ($date#!00-00-00!) && ($payment.paymentDate>$date)
 				$errors.push("Payment #"+String($payment.number)+" was received on "+String($payment.paymentDate)+", after the deposit date.")
 			Else
-				$line:=ds.BankDepositLine.query("UUID_CustomerPayment = :1 AND deposit.status # :2 AND UUID_BankDeposit # :3"; $payment.UUID; "Void"; $depositUUID).first()
+				// not "UUID_BankDeposit # :3": with a new deposit (empty UUID) it returns nothing
+				$inDeposits:=ds.BankDepositLine.query("UUID_CustomerPayment = :1 AND deposit.status # :2"; $payment.UUID; "Void")
+				$line:=$inDeposits.minus($inDeposits.query("UUID_BankDeposit = :1"; $depositUUID)).first()
 				If ($line#Null)
 					$errors.push("Payment #"+String($payment.number)+" is already in deposit #"+String($line.deposit.number)+".")
 				End if

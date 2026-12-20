@@ -43,7 +43,7 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	
 	// accounting (ga_invoicePosting): outside Modify, each in its own transaction
 	$entry.setItemAction("Post the invoice..."; "JobInvoice_post"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canPost")
-	$entry.setItemAction("Unpost (back to draft)..."; "JobInvoice_unpost"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canUnpost")
+	$entry.setItemAction("Unpost: back to draft..."; "JobInvoice_unpost"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canUnpost")
 	$entry.setItemAction("Void the invoice..."; "JobInvoice_void"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canVoid")
 	$entry.setItemAction("Receive payment..."; "JobInvoice_receivePayment"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canReceivePayment")
 	$entry.setItemAction("Credit this invoice..."; "JobInvoice_creditMemo"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canCreditMemo")

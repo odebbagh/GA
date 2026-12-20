@@ -38,6 +38,10 @@ Function formMethod()
 	// before panelFormMethod, so sfw already sees the right editable state
 	Form.notEditable:=(Form.current_item#Null) && (String(Form.situation.mode)#"add") && (String(Form.situation.mode)#"duplicate") && Not(Form.current_item.isEditable)
 	Form.sfw.panelFormMethod()
+	// sfw sets canValidate to True on a data change: the panel's own checks decide again
+	If (FORM Event.code=On Data Change)
+		This.updateTotals()
+	End if
 	If (Form.sfw.updateOfPanelNeeded())
 		This.loadRows()
 	End if
@@ -356,6 +360,8 @@ Function btnDatePickerUpTo()
 
 Function entryField_date()
 	If (FORM Event.code=On Data Change)
+		// the date is a computed attribute (a stamp behind it): tell sfw the record changed, or Accept stays off
+		This._activate_save_cancel_button()
 		This.updateTotals()
 	End if
 
