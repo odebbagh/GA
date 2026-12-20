@@ -172,7 +172,8 @@ Function customerCredit($customerUUID : Text; $excludePaymentUUID : Text)->$cred
 	If ($excludePaymentUUID#"")
 		$payments:=$payments.query("UUID # :1"; $excludePaymentUUID)
 	End if
-	$credit:=Round:C94($payments.sum("unappliedAmount"); 2)
+	// less what refund checks gave back of it (Phase 2, ga_payables)
+	$credit:=Round:C94($payments.sum("unappliedAmount")-cs:C1710.ga_payables.me.refundedMoney($customerUUID; !00-00-00!); 2)
 
 	// the credit left on its credit memos, not applied to an invoice yet (ga_creditMemos)
 Function customerMemoCredit($customerUUID : Text)->$credit : Real

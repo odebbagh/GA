@@ -116,9 +116,13 @@ Function appliedAmount($memo : cs:C1710.CreditMemoEntity)->$amount : Real
 	End if
 	$amount:=Round:C94(This:C1470.applicationsOf($memo.UUID).sum("amount"); 2)
 
-	// the credit left on the memo, not applied to an invoice yet
+	// the credit left on the memo, not applied to an invoice yet nor given back by a refund check
+	// (Phase 2, ga_payables)
 Function creditLeft($memo : cs:C1710.CreditMemoEntity)->$left : Real
-	$left:=Round:C94(This:C1470.startingCredit($memo)-This:C1470.appliedAmount($memo); 2)
+	If ($memo=Null:C1517) || ($memo.status="Void")
+		return
+	End if
+	$left:=Round:C94(This:C1470.startingCredit($memo)-This:C1470.appliedAmount($memo)-cs:C1710.ga_payables.me.refundedOnMemo($memo.UUID; !00-00-00!); 2)
 
 	// the applications of posted (or legacy) memos to one invoice ($excludeMemoUUID: but the
 	// memo's own ones; $excludePaymentUUID: but the ones that payment made)
@@ -665,6 +669,8 @@ Function checkVoid($memo : cs:C1710.CreditMemoEntity)->$errors : Collection
 			$errors.push("The credit memo is dated "+String:C10($memo.creditMemoDate)+", in a closed period (books closed up to "+String:C10(cs:C1710.ga_ledger.me.closingDate())+").")
 		: (This:C1470.appliedByPayments($memo.UUID; "")>0)
 			$errors.push("Payments used this credit memo (Receive payment, Credits): void "+This:C1470._paymentsUsing($memo.UUID)+" first.")
+		: (cs:C1710.ga_payables.me.refundedOnMemo($memo.UUID; !00-00-00!)>0)
+			$errors.push("The credit of this memo was given back to the customer by a refund check: void the refund first (Accounting > Check register).")
 	End case
 
 

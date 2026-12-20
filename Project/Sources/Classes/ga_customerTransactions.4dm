@@ -91,7 +91,37 @@ Function refreshPayment($uuid : Text)
 	End if 
 	
 	
+	// a refund check (Disbursement of kind Refund, ga_payables), the credit memos it gives back and
+	// the customer's payments (their credit left changes)
+Function refreshRefund($uuid : Text)
+	var $refund : cs.DisbursementEntity
+	var $memoUUID : Text
+	var $other : cs.CustomerPaymentEntity
+	If (This._isEmpty($uuid))
+		return 
+	End if 
+	$refund:=ds.Disbursement.get($uuid)
+	This._write("Refund"; $uuid; This.refundRow($refund))
+	For each ($memoUUID; ds.DisbursementLine.query("UUID_Disbursement = :1 AND kind = :2"; $uuid; "CreditMemo").distinct("UUID_CreditMemo"))
+		This._write("Credit memo"; $memoUUID; This.memoRow(ds.CreditMemo.get($memoUUID)))
+	End for each 
+	If ($refund#Null)
+		For each ($other; ds.CustomerPayment.query("UUID_Customer = :1 AND unappliedAmount > :2"; $refund.UUID_Customer; 0))
+			This._write("Payment"; $other.UUID; This.paymentRow($other))
+		End for each 
+	End if 
+	
+	
 	// MARK: - Rows (Null: no row for this document)
+	
+	// a refund check: money we gave back, so it adds to what the customer "owes" (+), never open
+Function refundRow($refund : cs.DisbursementEntity)->$row : Object
+	If ($refund=Null) || ($refund.kind#"Refund") || (($refund.status#"Posted") && ($refund.status#"Void"))
+		return 
+	End if 
+	$row:=This._row(String($refund.number); $refund.payDate; !00-00-00!; $refund.UUID_Customer; $refund.amount)
+	$row.reference:=($refund.checkNumber>0) ? "Check "+String($refund.checkNumber) : $refund.method
+	$row.status:=($refund.status="Void") ? "Void" : "Paid"
 	
 Function invoiceRow($invoice : cs.JobInvoiceEntity)->$row : Object
 	var $billed; $open : Real
@@ -248,7 +278,8 @@ Function paymentCreditLeft($payment : cs.CustomerPaymentEntity; $asOf : Date)->$
 	If ($asOf#!00-00-00!)
 		$all:=$all.query("paymentStmp <= :1"; cs.sfw_stmp.me.build($asOf; ?23:59:59?))
 	End if 
-	$remaining:=Round($all.sum("unappliedAmount"); 2)
+	// refund checks give back the credit too (ga_payables), the newest credit first as well
+	$remaining:=Round($all.sum("unappliedAmount")-cs.ga_payables.me.refundedMoney($payment.UUID_Customer; $asOf); 2)
 	For each ($p; $all.query("unappliedAmount > :1"; 0).orderBy("paymentStmp desc, number desc"))
 		If ($remaining<=0)
 			return 
@@ -281,6 +312,9 @@ Function rebuildAll()->$report : Text
 	End for each 
 	For each ($e; ds.CustomerPayment.all())
 		$n+=Num(This._write("Payment"; $e.UUID; This.paymentRow($e)))
+	End for each 
+	For each ($e; ds.Disbursement.query("kind = :1"; "Refund"))
+		$n+=Num(This._write("Refund"; $e.UUID; This.refundRow($e)))
 	End for each 
 	$report:="Customer transactions rebuilt: "+String($n)+" rows ("+\
 		String(ds.CustomerTransaction.query("kind = :1"; "Invoice").length)+" invoices, "+\

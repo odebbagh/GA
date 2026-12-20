@@ -77,7 +77,7 @@ Function openOn($row : cs.CustomerTransactionEntity; $asOf : Date)->$open : Real
 				return 
 			End if 
 			$items:=cs.ga_creditMemos.me.applicationsOf($memo.UUID)
-			$open:=-(cs.ga_creditMemos.me.startingCredit($memo)-This._appliedBy($items; $end))
+			$open:=-(cs.ga_creditMemos.me.startingCredit($memo)-This._appliedBy($items; $end)-cs.ga_payables.me.refundedOnMemo($memo.UUID; $asOf))
 		: ($row.kind="Payment")
 			$open:=-cs.ga_customerTransactions.me.paymentCreditLeft(ds.CustomerPayment.get($row.sourceUUID); $asOf)
 	End case 

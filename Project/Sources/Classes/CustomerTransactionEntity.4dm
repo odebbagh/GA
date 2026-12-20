@@ -25,6 +25,8 @@ Function source()->$source : 4D.Entity
 			$source:=ds.DebitMemo.get(This.sourceUUID)
 		: (This.kind="Payment")
 			$source:=ds.CustomerPayment.get(This.sourceUUID)
+		: (This.kind="Refund")
+			$source:=ds.Disbursement.get(This.sourceUUID)
 	End case 
 	
 	// opens the document in its own window (its own entry)
@@ -44,6 +46,8 @@ Function openSource()
 			Form.sfw.openInANewWindow($source; "accounting"; "debitMemos")
 		: (This.kind="Payment")
 			Form.sfw.openInANewWindow($source; "accounting"; "receivePayment")
+		: (This.kind="Refund")
+			Form.sfw.openInANewWindow($source; "accounting"; "customerRefunds")
 	End case 
 	
 local Function get openLabel()->$label : Text
