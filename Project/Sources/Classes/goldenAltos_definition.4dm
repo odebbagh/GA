@@ -329,6 +329,7 @@ Function _entries_definition()
 	$entry.enableTransaction()
 
 	$entry.setItemAction("Generate Barcode"; "_ga_openBarCodeForm")
+	$entry.setItemAction("Payment terms..."; "Supplier_paymentTerm"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification())")
 	$entry.setItemListAction("Search by Scanning"; "_ga_searchByBarcodeScanning")
 	$entry.setItemListAction("Export selection to excel"; "_ga_exportSupplierList")
 	$entry.setItemListAction("Export all ratings to Excel"; "_ga_exportAllSupplierRatings")
@@ -670,6 +671,7 @@ Function _entries_definition()
 	// Accounting > Received Transactions: the open customer documents. Second entry on the rows of
 	// Sales Transactions (CustomerTransaction.entryDefinition, the first one)
 	This:C1470._push_entry(ds:C1482.CustomerTransaction.receivedEntry())
+	This:C1470._push_entry(ds:C1482.Bill.creditsEntry())
 	
 Function _profiles_definition()
 	$eQM:=ds:C1482.sfw_UserProfile.getAndCreateIfNotExist("qm"; "Quality Manager"; "autoCreation")

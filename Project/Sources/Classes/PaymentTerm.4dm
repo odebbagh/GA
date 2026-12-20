@@ -2,6 +2,8 @@
 // invoice is due 30 days after its date; "2% 10 Net 30" also gives a 2% discount if the customer
 // pays within 10 days. The term of a customer (Customer.UUID_PaymentTerm) gives the due date of
 // its invoices when they are posted (ga_invoicePosting); the default term is used otherwise.
+// Suppliers use the same terms (Supplier.UUID_PaymentTerm, Buying > Suppliers > Payment terms...):
+// they give the due date and the discount date of their bills (ga_bills.setTerms).
 // Legacy kept only a number of days per customer ([Customer_Log]InvPaymentTermsinDays):
 // _import_customerAR turns each number into a "Net N" term.
 Class extends DataClass
