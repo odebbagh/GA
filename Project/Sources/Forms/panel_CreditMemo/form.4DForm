@@ -44,25 +44,49 @@
 					"text": "Customer",
 					"textAlign": "right"
 				},
-				"pup_customer": {
-					"type": "button",
-					"top": 7,
+				"Field_customerName": {
+					"type": "input",
+					"top": 10,
 					"left": 112,
-					"width": 300,
-					"height": 23,
-					"fontFamily": "System Font",
-					"fontSize": 13,
+					"width": 276,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.customer.name",
+					"dataSourceTypeHint": "text",
 					"focusable": false,
-					"text": " ",
-					"icon": "",
-					"popupPlacement": "linked",
-					"textPlacement": "right",
-					"style": "bevel",
-					"method": "ObjectMethods/pup_customer.4dm",
+					"enterable": false,
+					"dragging": "none",
+					"dropping": "custom",
 					"events": [
-						"onClick"
+						"onClick",
+						"onGettingFocus",
+						"onMouseMove"
 					],
-					"textAlign": "left"
+					"fill": "transparent",
+					"borderStyle": "none",
+					"textAlign": "left",
+					"fontWeight": "bold",
+					"method": "ObjectMethods/Field_customerName.4dm"
+				},
+				"btnOpenCustomer": {
+					"type": "button",
+					"text": " ",
+					"top": 9,
+					"left": 392,
+					"width": 18,
+					"height": 18,
+					"events": [
+						"onClick",
+						"onMouseEnter",
+						"onMouseLeave"
+					],
+					"style": "custom",
+					"popupPlacement": "none",
+					"icon": "/RESOURCES/image/element/forward-16x16.png",
+					"textPlacement": "center",
+					"method": "ObjectMethods/btnOpenCustomer.4dm",
+					"visibility": "visible",
+					"iconFrames": 4,
+					"focusable": false
 				},
 				"label_invoice": {
 					"type": "text",
@@ -89,17 +113,20 @@
 				},
 				"btnOpenInvoice": {
 					"type": "button",
-					"text": "Open",
-					"top": 7,
-					"left": 615,
-					"width": 55,
-					"height": 22,
+					"text": " ",
+					"top": 9,
+					"left": 614,
+					"width": 18,
+					"height": 18,
 					"events": [
 						"onClick"
 					],
-					"style": "bevel",
+					"style": "custom",
 					"focusable": false,
-					"method": "ObjectMethods/btnOpenInvoice.4dm"
+					"method": "ObjectMethods/btnOpenInvoice.4dm",
+					"icon": "/RESOURCES/image/element/forward-16x16.png",
+					"textPlacement": "center",
+					"iconFrames": 4
 				},
 				"label_salesTax": {
 					"type": "text",

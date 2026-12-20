@@ -74,21 +74,27 @@
 					"height": 17,
 					"text": "Customer"
 				},
-				"pup_customer": {
-					"type": "button",
-					"top": 114,
+				"Field_customerName": {
+					"type": "input",
+					"top": 117,
 					"left": 110,
 					"width": 326,
-					"height": 24,
-					"text": " ",
-					"style": "bevel",
+					"height": 17,
+					"dataSource": "Form.customerName",
+					"dataSourceTypeHint": "text",
 					"focusable": false,
-					"popupPlacement": "linked",
-					"method": "ObjectMethods/pup_customer.4dm",
+					"enterable": false,
 					"events": [
-						"onClick"
+						"onClick",
+						"onGettingFocus",
+						"onMouseMove"
 					],
-					"textAlign": "left"
+					"fill": "#FFFFFF",
+					"borderStyle": "solid",
+					"stroke": "#000000",
+					"textAlign": "left",
+					"method": "ObjectMethods/Field_customerName.4dm",
+					"placeholder": "Click to choose the customer"
 				},
 				"rItemized": {
 					"type": "radio",

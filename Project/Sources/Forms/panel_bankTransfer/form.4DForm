@@ -148,9 +148,67 @@
 		},
 		{
 			"objects": {
+				"accounts_bkgd": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 920,
+					"height": 100,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"accounts_header": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 920,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_accounts": {
+					"type": "text",
+					"top": 100,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Accounts",
+					"fontWeight": "bold"
+				},
+				"amount_bkgd": {
+					"type": "rectangle",
+					"top": 204,
+					"left": 1,
+					"width": 920,
+					"height": 52,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"amount_header": {
+					"type": "rectangle",
+					"top": 204,
+					"left": 1,
+					"width": 920,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_amount": {
+					"type": "text",
+					"top": 208,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Amount",
+					"fontWeight": "bold"
+				},
 				"label_from": {
 					"type": "text",
-					"top": 110,
+					"top": 132,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -160,7 +218,7 @@
 				},
 				"pup_from": {
 					"type": "button",
-					"top": 107,
+					"top": 129,
 					"left": 142,
 					"width": 360,
 					"height": 23,
@@ -180,7 +238,7 @@
 				},
 				"bt_fromInfo": {
 					"type": "input",
-					"top": 110,
+					"top": 132,
 					"left": 512,
 					"width": 400,
 					"height": 17,
@@ -194,7 +252,7 @@
 				},
 				"label_to": {
 					"type": "text",
-					"top": 142,
+					"top": 164,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -204,7 +262,7 @@
 				},
 				"pup_to": {
 					"type": "button",
-					"top": 139,
+					"top": 161,
 					"left": 142,
 					"width": 360,
 					"height": 23,
@@ -224,7 +282,7 @@
 				},
 				"bt_toInfo": {
 					"type": "input",
-					"top": 142,
+					"top": 164,
 					"left": 512,
 					"width": 400,
 					"height": 17,
@@ -238,7 +296,7 @@
 				},
 				"label_words": {
 					"type": "text",
-					"top": 176,
+					"top": 232,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -248,7 +306,7 @@
 				},
 				"bt_words": {
 					"type": "input",
-					"top": 176,
+					"top": 232,
 					"left": 142,
 					"width": 700,
 					"height": 17,
@@ -262,7 +320,7 @@
 				},
 				"bt_problems": {
 					"type": "input",
-					"top": 206,
+					"top": 270,
 					"left": 142,
 					"width": 700,
 					"height": 60,
@@ -277,7 +335,7 @@
 				},
 				"bt_help": {
 					"type": "input",
-					"top": 276,
+					"top": 340,
 					"left": 142,
 					"width": 700,
 					"height": 80,

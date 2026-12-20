@@ -1,0 +1,1 @@
+cs.panel_customerTransaction.me.btnOpenCustomer()

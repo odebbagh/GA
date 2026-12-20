@@ -71,9 +71,38 @@
 		},
 		{
 			"objects": {
+				"txn_bkgd": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 604,
+					"height": 330,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"txn_header": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_txn": {
+					"type": "text",
+					"top": 100,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Transaction",
+					"fontWeight": "bold"
+				},
 				"label_kind": {
 					"type": "text",
-					"top": 104,
+					"top": 132,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -82,7 +111,7 @@
 				},
 				"field_kind": {
 					"type": "input",
-					"top": 104,
+					"top": 132,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -98,7 +127,7 @@
 				},
 				"label_number": {
 					"type": "text",
-					"top": 130,
+					"top": 158,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -107,7 +136,7 @@
 				},
 				"field_number": {
 					"type": "input",
-					"top": 130,
+					"top": 158,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -123,7 +152,7 @@
 				},
 				"label_docDate": {
 					"type": "text",
-					"top": 156,
+					"top": 184,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -132,7 +161,7 @@
 				},
 				"field_docDate": {
 					"type": "input",
-					"top": 156,
+					"top": 184,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -149,7 +178,7 @@
 				},
 				"label_dueDate": {
 					"type": "text",
-					"top": 182,
+					"top": 210,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -158,7 +187,7 @@
 				},
 				"field_dueDate": {
 					"type": "input",
-					"top": 182,
+					"top": 210,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -175,7 +204,7 @@
 				},
 				"label_customer": {
 					"type": "text",
-					"top": 208,
+					"top": 236,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -184,9 +213,9 @@
 				},
 				"field_customer": {
 					"type": "input",
-					"top": 208,
+					"top": 236,
 					"left": 132,
-					"width": 300,
+					"width": 276,
 					"height": 17,
 					"dataSource": "Form:C1466.current_item.customerName",
 					"dataSourceTypeHint": "text",
@@ -198,9 +227,30 @@
 					"borderStyle": "none",
 					"textAlign": "left"
 				},
+				"btnOpenCustomer": {
+					"type": "button",
+					"text": " ",
+					"top": 235,
+					"left": 412,
+					"width": 18,
+					"height": 18,
+					"events": [
+						"onClick",
+						"onMouseEnter",
+						"onMouseLeave"
+					],
+					"style": "custom",
+					"popupPlacement": "none",
+					"icon": "/RESOURCES/image/element/forward-16x16.png",
+					"textPlacement": "center",
+					"method": "ObjectMethods/btnOpenCustomer.4dm",
+					"visibility": "visible",
+					"iconFrames": 4,
+					"focusable": false
+				},
 				"label_reference": {
 					"type": "text",
-					"top": 234,
+					"top": 262,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -209,7 +259,7 @@
 				},
 				"field_reference": {
 					"type": "input",
-					"top": 234,
+					"top": 262,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -225,7 +275,7 @@
 				},
 				"label_amount": {
 					"type": "text",
-					"top": 260,
+					"top": 288,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -234,7 +284,7 @@
 				},
 				"field_amount": {
 					"type": "input",
-					"top": 260,
+					"top": 288,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -251,7 +301,7 @@
 				},
 				"label_openBalance": {
 					"type": "text",
-					"top": 286,
+					"top": 314,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -260,7 +310,7 @@
 				},
 				"field_openBalance": {
 					"type": "input",
-					"top": 286,
+					"top": 314,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -277,7 +327,7 @@
 				},
 				"label_status": {
 					"type": "text",
-					"top": 312,
+					"top": 340,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -286,7 +336,7 @@
 				},
 				"field_status": {
 					"type": "input",
-					"top": 312,
+					"top": 340,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -302,7 +352,7 @@
 				},
 				"label_daysPastDue": {
 					"type": "text",
-					"top": 338,
+					"top": 366,
 					"left": 12,
 					"width": 110,
 					"height": 17,
@@ -311,7 +361,7 @@
 				},
 				"field_daysPastDue": {
 					"type": "input",
-					"top": 338,
+					"top": 366,
 					"left": 132,
 					"width": 300,
 					"height": 17,
@@ -326,23 +376,9 @@
 					"textAlign": "left",
 					"numberFormat": "###0;;"
 				},
-				"bOpenDocument": {
-					"type": "button",
-					"top": 374,
-					"left": 132,
-					"width": 220,
-					"height": 26,
-					"text": "Open the document",
-					"focusable": false,
-					"style": "bevel",
-					"method": "ObjectMethods/bOpenDocument.4dm",
-					"events": [
-						"onClick"
-					]
-				},
 				"text_note": {
 					"type": "text",
-					"top": 412,
+					"top": 450,
 					"left": 12,
 					"width": 560,
 					"height": 48,

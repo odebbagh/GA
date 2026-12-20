@@ -459,63 +459,20 @@ Function btnOpenInvoice()
 	End if
 
 Function drawPup_customer()
-	var $customer : cs:C1710.CustomerEntity
-	If (Form:C1466.current_item=Null:C1517)
-		return
-	End if
-	$customer:=Form:C1466.current_item.customer
-	Form:C1466.sfw.drawButtonPup("pup_customer"; ($customer=Null:C1517) ? "Choose the customer" : $customer.name; "sfw/image/skin/rainbow/icon/spacer-1x24.png"; ($customer=Null:C1517))
+	// the customer is a read-only name (ga_customerPicker): only the open arrow follows it
+	OBJECT SET ENABLED:C1123(*; "btnOpenCustomer"; (Form:C1466.current_item#Null:C1517) && (Form:C1466.current_item.customer#Null:C1517))
 
-	// the customers that owe something or have a credit, then "Other customer..." (search by name)
-Function pup_customer()
-	var $menu; $choice; $name : Text
-	var $customer : Object
-	var $found : cs:C1710.CustomerSelection
-	var $one : cs:C1710.CustomerEntity
-	var $answer : Object
+	// the customer: click the name in Modify to pick it (ga_customerPicker, as on purchase orders)
+Function selectCustomer()
+	var $customer : cs:C1710.CustomerEntity
 	If (Not:C34(This:C1470._editable()))
 		return
 	End if
-	$menu:=Create menu:C408
-	For each ($customer; cs:C1710.ga_receivables.me.customersWithBalance())
-		APPEND MENU ITEM:C411($menu; $customer.name+"  -  owes "+String:C10($customer.owed; "###,###,##0.00"); *)
-		SET MENU ITEM PARAMETER:C1004($menu; -1; $customer.UUID)
-		If ($customer.UUID=Form:C1466.current_item.UUID_Customer)
-			SET MENU ITEM MARK:C208($menu; -1; Char:C90(18))
-		End if
-	End for each
-	APPEND MENU ITEM:C411($menu; "-")
-	APPEND MENU ITEM:C411($menu; "Other customer..."; *)
-	SET MENU ITEM PARAMETER:C1004($menu; -1; "--other")
-	$choice:=Dynamic pop up menu:C1006($menu)
-	RELEASE MENU:C978($menu)
-
-	If ($choice="--other")
-		$answer:=cs:C1710.sfw_dialog.me.request("Customer name (or its beginning):"; ""; "Find"; "Cancel"; "trimSpace"; "notEmpty")
-		$choice:=""
-		$name:=String:C10($answer.answer)
-		If (Bool:C1537($answer.ok)) && ($name#"")
-			$found:=ds:C1482.Customer.query("name = :1"; $name+"@").orderBy("name asc")
-			Case of
-				: ($found.length=0)
-					cs:C1710.sfw_dialog.me.alert("No customer named \""+$name+"...\".")
-				: ($found.length=1)
-					$choice:=$found.first().UUID
-				Else
-					$menu:=Create menu:C408
-					For each ($one; $found.slice(0; 40))
-						APPEND MENU ITEM:C411($menu; $one.name; *)
-						SET MENU ITEM PARAMETER:C1004($menu; -1; $one.UUID)
-					End for each
-					$choice:=Dynamic pop up menu:C1006($menu)
-					RELEASE MENU:C978($menu)
-			End case
-		End if
-	End if
-	If ($choice#"") && ($choice#Form:C1466.current_item.UUID_Customer)
-		Form:C1466.current_item.UUID_Customer:=$choice
+	$customer:=cs:C1710.ga_customerPicker.me.pick("Field_customerName")
+	If ($customer#Null:C1517) && ($customer.UUID#Form:C1466.current_item.UUID_Customer)
+		Form:C1466.current_item.UUID_Customer:=$customer.UUID
 		// an invoice of another customer no longer fits
-		If (Form:C1466.current_item.invoice#Null:C1517) && (Form:C1466.current_item.invoice.UUID_Customer#$choice)
+		If (Form:C1466.current_item.invoice#Null:C1517) && (Form:C1466.current_item.invoice.UUID_Customer#$customer.UUID)
 			Form:C1466.current_item.UUID_JobInvoice:="0"*32
 		End if
 		This:C1470._activate_save_cancel_button()
@@ -524,3 +481,7 @@ Function pup_customer()
 		This:C1470.redrawAndSetVisible()
 		This:C1470.updateTotals()
 	End if
+
+Function btnOpenCustomer()
+	cs:C1710.ga_customerPicker.me.open((Form:C1466.current_item=Null:C1517) ? Null:C1517 : Form:C1466.current_item.customer; "btnOpenCustomer")
+

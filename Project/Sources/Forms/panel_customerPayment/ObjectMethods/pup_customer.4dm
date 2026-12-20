@@ -1,1 +1,0 @@
-cs.panel_customerPayment.me.pup_customer()

@@ -149,9 +149,154 @@
 		},
 		{
 			"objects": {
+				"classification_bkgd": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 604,
+					"height": 68,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"classification_header": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_classification": {
+					"type": "text",
+					"top": 100,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Classification",
+					"fontWeight": "bold"
+				},
+				"balance_bkgd": {
+					"type": "rectangle",
+					"top": 172,
+					"left": 1,
+					"width": 604,
+					"height": 96,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"balance_header": {
+					"type": "rectangle",
+					"top": 172,
+					"left": 1,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_balance": {
+					"type": "text",
+					"top": 176,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Balance",
+					"fontWeight": "bold"
+				},
+				"posting_bkgd": {
+					"type": "rectangle",
+					"top": 276,
+					"left": 1,
+					"width": 604,
+					"height": 120,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"posting_header": {
+					"type": "rectangle",
+					"top": 276,
+					"left": 1,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_posting": {
+					"type": "text",
+					"top": 280,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Posting",
+					"fontWeight": "bold"
+				},
+				"hierarchy_bkgd": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 613,
+					"width": 604,
+					"height": 88,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"hierarchy_header": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 613,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_hierarchy": {
+					"type": "text",
+					"top": 100,
+					"left": 624,
+					"width": 300,
+					"height": 17,
+					"text": "Hierarchy",
+					"fontWeight": "bold"
+				},
+				"buying_bkgd": {
+					"type": "rectangle",
+					"top": 192,
+					"left": 613,
+					"width": 604,
+					"height": 132,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"buying_header": {
+					"type": "rectangle",
+					"top": 192,
+					"left": 613,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_buying": {
+					"type": "text",
+					"top": 196,
+					"left": 624,
+					"width": 300,
+					"height": 17,
+					"text": "Buying",
+					"fontWeight": "bold"
+				},
 				"label_detailType": {
 					"type": "text",
-					"top": 104,
+					"top": 130,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -161,9 +306,9 @@
 				},
 				"pup_detailType": {
 					"type": "button",
-					"top": 101,
+					"top": 127,
 					"left": 142,
-					"width": 400,
+					"width": 440,
 					"height": 23,
 					"fontFamily": "System Font",
 					"fontSize": 13,
@@ -181,7 +326,7 @@
 				},
 				"label_balance": {
 					"type": "text",
-					"top": 134,
+					"top": 198,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -191,7 +336,7 @@
 				},
 				"balance_value": {
 					"type": "input",
-					"top": 134,
+					"top": 198,
 					"left": 142,
 					"width": 160,
 					"height": 17,
@@ -206,9 +351,9 @@
 				},
 				"help_family": {
 					"type": "input",
-					"top": 134,
-					"left": 320,
-					"width": 520,
+					"top": 220,
+					"left": 142,
+					"width": 450,
 					"height": 34,
 					"dataSource": "Form:C1466.current_item.familyHelp",
 					"dataSourceTypeHint": "text",
@@ -222,7 +367,7 @@
 				},
 				"label_role": {
 					"type": "text",
-					"top": 176,
+					"top": 302,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -232,9 +377,9 @@
 				},
 				"pup_defaultKey": {
 					"type": "button",
-					"top": 173,
+					"top": 299,
 					"left": 142,
-					"width": 400,
+					"width": 440,
 					"height": 23,
 					"fontFamily": "System Font",
 					"fontSize": 13,
@@ -252,10 +397,10 @@
 				},
 				"help_role": {
 					"type": "input",
-					"top": 200,
+					"top": 326,
 					"left": 142,
-					"width": 700,
-					"height": 17,
+					"width": 450,
+					"height": 34,
 					"dataSource": "Form:C1466.roleHelp",
 					"dataSourceTypeHint": "text",
 					"enterable": false,
@@ -267,7 +412,7 @@
 				},
 				"label_division": {
 					"type": "text",
-					"top": 226,
+					"top": 368,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -277,7 +422,7 @@
 				},
 				"pup_division": {
 					"type": "button",
-					"top": 223,
+					"top": 365,
 					"left": 142,
 					"width": 268,
 					"height": 23,
@@ -297,8 +442,8 @@
 				},
 				"label_parent": {
 					"type": "text",
-					"top": 256,
-					"left": 12,
+					"top": 130,
+					"left": 625,
 					"width": 120,
 					"height": 17,
 					"stroke": "#808080",
@@ -308,8 +453,8 @@
 				"entryField_subAccount": {
 					"type": "checkbox",
 					"text": "Sub-account of",
-					"top": 256,
-					"left": 142,
+					"top": 130,
+					"left": 743,
 					"width": 120,
 					"height": 17,
 					"method": "ObjectMethods/entryField_subAccount.4dm",
@@ -321,9 +466,9 @@
 				},
 				"pup_parent": {
 					"type": "button",
-					"top": 253,
-					"left": 270,
-					"width": 400,
+					"top": 127,
+					"left": 867,
+					"width": 340,
 					"height": 23,
 					"fontFamily": "System Font",
 					"fontSize": 13,
@@ -342,9 +487,9 @@
 				"entryField_removed": {
 					"type": "checkbox",
 					"text": "Inactive: hidden from the pickers, its history stays",
-					"top": 282,
-					"left": 142,
-					"width": 420,
+					"top": 156,
+					"left": 743,
+					"width": 460,
 					"height": 17,
 					"events": [
 						"onClick"
@@ -354,8 +499,8 @@
 				},
 				"label_buying": {
 					"type": "text",
-					"top": 320,
-					"left": 12,
+					"top": 230,
+					"left": 625,
 					"width": 120,
 					"height": 17,
 					"stroke": "#808080",
@@ -365,9 +510,9 @@
 				"entryField_purchasable": {
 					"type": "checkbox",
 					"text": "Offered on the buy orders",
-					"top": 320,
-					"left": 142,
-					"width": 420,
+					"top": 230,
+					"left": 743,
+					"width": 460,
 					"height": 17,
 					"events": [
 						"onClick"
@@ -378,9 +523,9 @@
 				"entryField_allowsInventory": {
 					"type": "checkbox",
 					"text": "A buy line on it may be inventory",
-					"top": 342,
-					"left": 142,
-					"width": 420,
+					"top": 252,
+					"left": 743,
+					"width": 460,
 					"height": 17,
 					"events": [
 						"onClick"
@@ -391,9 +536,9 @@
 				"entryField_defaultAsset": {
 					"type": "checkbox",
 					"text": "A buy line on it is an asset",
-					"top": 364,
-					"left": 142,
-					"width": 420,
+					"top": 274,
+					"left": 743,
+					"width": 460,
 					"height": 17,
 					"events": [
 						"onClick"
@@ -404,9 +549,9 @@
 				"entryField_allowsConsumable": {
 					"type": "checkbox",
 					"text": "A buy line on it may be a consumable",
-					"top": 386,
-					"left": 142,
-					"width": 420,
+					"top": 296,
+					"left": 743,
+					"width": 460,
 					"height": 17,
 					"events": [
 						"onClick"

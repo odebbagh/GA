@@ -42,11 +42,10 @@ Function redraw()
 	OBJECT SET VISIBLE(*; "rSummary"; $aging)
 	OBJECT SET VISIBLE(*; "bExcel"; $aging)
 	OBJECT SET VISIBLE(*; "@_customer"; Not($aging))
-	OBJECT SET VISIBLE(*; "pup_customer"; Not($aging))
+	OBJECT SET VISIBLE(*; "Field_customerName"; Not($aging))
 	OBJECT SET VISIBLE(*; "chkInvoices"; Not($aging))
 	OBJECT SET VISIBLE(*; "bPdf"; Not($aging))
 	OBJECT SET VISIBLE(*; "bEmail"; Not($aging))
-	OBJECT SET TITLE(*; "pup_customer"; (Form.customerName="") ? "Choose the customer" : cs.ga_ledger.me.menuText(Form.customerName))
 	
 Function pup_asOf()
 	var $date : Date
@@ -56,27 +55,13 @@ Function pup_asOf()
 		This.redraw()
 	End if 
 	
-	// the customers with something open on the date, with what they owe
-Function pup_customer()
-	var $menu; $choice : Text
-	var $line : Object
-	$menu:=Create menu
-	For each ($line; cs.ga_arReports.me.summary(cs.ga_arReports.me.openItems(Form.asOf; "")).orderBy("customer asc"))
-		APPEND MENU ITEM($menu; cs.ga_ledger.me.menuText($line.customer+"   "+String($line.total; "###,###,##0.00;-###,###,##0.00")); *)
-		SET MENU ITEM PARAMETER($menu; -1; $line.customerUUID)
-		If ($line.customerUUID=Form.customerUUID)
-			SET MENU ITEM MARK($menu; -1; Char(18))
-		End if 
-	End for each 
-	If (Count menu items($menu)=0)
-		APPEND MENU ITEM($menu; "(nobody owes anything on this date)"; *)
-		DISABLE MENU ITEM($menu; -1)
-	End if 
-	$choice:=Dynamic pop up menu($menu)
-	RELEASE MENU($menu)
-	If ($choice#"")
-		Form.customerUUID:=$choice
-		Form.customerName:=ds.Customer.get($choice).name
+	// the customer: click the name to pick it in the selectNto1 list (ga_customerPicker)
+Function selectCustomer()
+	var $customer : cs.CustomerEntity
+	$customer:=cs.ga_customerPicker.me.pick("Field_customerName")
+	If ($customer#Null)
+		Form.customerUUID:=$customer.UUID
+		Form.customerName:=$customer.name
 		This.redraw()
 	End if 
 	
