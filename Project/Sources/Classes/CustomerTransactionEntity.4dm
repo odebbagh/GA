@@ -10,7 +10,7 @@ local Function get nameInWindowTitle()->$name : Text
 	
 	// days after the due date, for an invoice still open (0 otherwise)
 local Function get daysPastDue()->$days : Integer
-	If (This.kind="Invoice") && (This.openBalance>0) && (This.dueDate#!00-00-00!) && (This.dueDate<Current date)
+	If ((This.kind="Invoice") || (This.kind="Debit memo")) && (This.openBalance>0) && (This.dueDate#!00-00-00!) && (This.dueDate<Current date)
 		$days:=Current date-This.dueDate
 	End if 
 	
@@ -21,6 +21,8 @@ Function source()->$source : 4D.Entity
 			$source:=ds.JobInvoice.get(This.sourceUUID)
 		: (This.kind="Credit memo")
 			$source:=ds.CreditMemo.get(This.sourceUUID)
+		: (This.kind="Debit memo")
+			$source:=ds.DebitMemo.get(This.sourceUUID)
 		: (This.kind="Payment")
 			$source:=ds.CustomerPayment.get(This.sourceUUID)
 	End case 
@@ -38,6 +40,8 @@ Function openSource()
 			Form.sfw.openInANewWindow($source; "customerService"; "JobInvoice")
 		: (This.kind="Credit memo")
 			Form.sfw.openInANewWindow($source; "accounting"; "creditMemos")
+		: (This.kind="Debit memo")
+			Form.sfw.openInANewWindow($source; "accounting"; "debitMemos")
 		: (This.kind="Payment")
 			Form.sfw.openInANewWindow($source; "accounting"; "receivePayment")
 	End case 

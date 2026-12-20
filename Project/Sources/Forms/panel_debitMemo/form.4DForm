@@ -1,0 +1,696 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"windowSizingX": "variable",
+	"windowSizingY": "variable",
+	"windowMinWidth": 0,
+	"windowMinHeight": 0,
+	"windowMaxWidth": 32767,
+	"windowMaxHeight": 32767,
+	"rightMargin": 20,
+	"bottomMargin": 20,
+	"events": [
+		"onLoad",
+		"onPageChange",
+		"onValidate",
+		"onDataChange",
+		"onClick",
+		"onDoubleClick",
+		"onOutsideCall",
+		"onBeginDragOver",
+		"onDragOver",
+		"onDrop",
+		"onAfterKeystroke",
+		"onMenuSelect",
+		"onPluginArea",
+		"onAfterEdit",
+		"onTimer",
+		"onBoundVariableChange"
+	],
+	"windowTitle": "window title",
+	"destination": "detailScreen",
+	"inheritedForm": "sfw_bkgd_header_2lines",
+	"geometryStamp": 1,
+	"editor": {
+		"activeView": "View 1",
+		"defaultView": "View 1",
+		"views": {
+			"View 1": {}
+		}
+	},
+	"method": "method.4dm",
+	"pages": [
+		{
+			"objects": {
+				"label_number": {
+					"type": "text",
+					"top": 10,
+					"left": 12,
+					"width": 95,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Debit memo #",
+					"textAlign": "right"
+				},
+				"dm_number": {
+					"type": "input",
+					"top": 10,
+					"left": 112,
+					"width": 110,
+					"height": 17,
+					"dataSource": "Form:C1466.dmTitle",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"fontWeight": "bold"
+				},
+				"label_status": {
+					"type": "text",
+					"top": 10,
+					"left": 250,
+					"width": 70,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Status",
+					"textAlign": "right"
+				},
+				"dm_status": {
+					"type": "input",
+					"top": 10,
+					"left": 330,
+					"width": 130,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.stateText",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none"
+				},
+				"label_date": {
+					"type": "text",
+					"top": 10,
+					"left": 480,
+					"width": 70,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Date",
+					"textAlign": "right"
+				},
+				"entryField_date": {
+					"type": "input",
+					"top": 10,
+					"left": 560,
+					"width": 110,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.debitMemoDate",
+					"dataSourceTypeHint": "date",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"events": [
+						"onDataChange"
+					],
+					"method": "ObjectMethods/entryField_date.4dm",
+					"dragging": "none",
+					"dropping": "custom"
+				},
+				"btnDatePickerDate": {
+					"type": "button",
+					"text": " ",
+					"top": 9,
+					"left": 674,
+					"width": 18,
+					"height": 18,
+					"events": [
+						"onClick"
+					],
+					"style": "custom",
+					"popupPlacement": "none",
+					"icon": "/RESOURCES/image/element/calendar_black.png",
+					"textPlacement": "center",
+					"method": "ObjectMethods/btnDatePickerDate.4dm",
+					"visibility": "visible",
+					"focusable": false,
+					"dataSource": ""
+				},
+				"label_customer": {
+					"type": "text",
+					"top": 37,
+					"left": 12,
+					"width": 95,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Customer",
+					"textAlign": "right"
+				},
+				"Field_customerName": {
+					"type": "input",
+					"top": 37,
+					"left": 112,
+					"width": 300,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.customer.name",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"events": [
+						"onClick",
+						"onGettingFocus",
+						"onMouseMove"
+					],
+					"method": "ObjectMethods/Field_customerName.4dm",
+					"dragging": "none",
+					"dropping": "custom"
+				},
+				"btnOpenCustomer": {
+					"type": "button",
+					"text": " ",
+					"top": 36,
+					"left": 416,
+					"width": 18,
+					"height": 18,
+					"events": [
+						"onClick",
+						"onMouseEnter",
+						"onMouseLeave"
+					],
+					"style": "custom",
+					"popupPlacement": "none",
+					"icon": "/RESOURCES/image/element/forward-16x16.png",
+					"textPlacement": "center",
+					"method": "ObjectMethods/btnOpenCustomer.4dm",
+					"visibility": "visible",
+					"iconFrames": 4,
+					"focusable": false
+				},
+				"label_invoice": {
+					"type": "text",
+					"top": 37,
+					"left": 480,
+					"width": 70,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Invoice",
+					"textAlign": "right"
+				},
+				"Field_invoiceNumber": {
+					"type": "input",
+					"top": 37,
+					"left": 560,
+					"width": 110,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.invoiceNumberText",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"events": [
+						"onClick",
+						"onGettingFocus",
+						"onMouseMove"
+					],
+					"method": "ObjectMethods/Field_invoiceNumber.4dm",
+					"dragging": "none",
+					"dropping": "custom"
+				},
+				"btnOpenInvoice": {
+					"type": "button",
+					"text": " ",
+					"top": 36,
+					"left": 674,
+					"width": 18,
+					"height": 18,
+					"events": [
+						"onClick",
+						"onMouseEnter",
+						"onMouseLeave"
+					],
+					"style": "custom",
+					"popupPlacement": "none",
+					"icon": "/RESOURCES/image/element/forward-16x16.png",
+					"textPlacement": "center",
+					"method": "ObjectMethods/btnOpenInvoice.4dm",
+					"visibility": "visible",
+					"iconFrames": 4,
+					"focusable": false
+				}
+			}
+		},
+		{
+			"objects": {
+				"lines_bkgd": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 1092,
+					"height": 262,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"lines_header": {
+					"type": "rectangle",
+					"top": 96,
+					"left": 1,
+					"width": 1092,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_lines": {
+					"type": "text",
+					"top": 100,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Lines",
+					"fontWeight": "bold"
+				},
+				"lines_ribbon": {
+					"type": "rectangle",
+					"top": 124,
+					"left": 8,
+					"width": 86,
+					"height": 226,
+					"sizingX": "fixed",
+					"fill": "#C9DCE6",
+					"stroke": "transparent"
+				},
+				"bActionLines": {
+					"type": "button",
+					"text": "Actions",
+					"top": 324,
+					"left": 12,
+					"width": 78,
+					"height": 21,
+					"events": [
+						"onClick"
+					],
+					"style": "custom",
+					"popupPlacement": "linked",
+					"icon": "/RESOURCES/sfw/image/picto/gear.png",
+					"textPlacement": "right",
+					"method": "ObjectMethods/bActionLines.4dm"
+				},
+				"lb_dmLines": {
+					"type": "listbox",
+					"top": 124,
+					"left": 100,
+					"width": 985,
+					"height": 226,
+					"listboxType": "collection",
+					"focusable": true,
+					"movableRows": false,
+					"dataSource": "Form:C1466.dmLines",
+					"currentItemSource": "Form:C1466.current_dmLine",
+					"metaSource": "This:C1470.meta",
+					"scrollbarHorizontal": "hidden",
+					"horizontalLineStroke": "transparent",
+					"verticalLineStroke": "#C0C0C0",
+					"selectionMode": "single",
+					"fill": "#FFFFFF",
+					"alternateFill": "#F7F9FC",
+					"borderStyle": "system",
+					"columns": [
+						{
+							"header": {
+								"name": "Header_lnDescription",
+								"text": "Description"
+							},
+							"name": "Column_lnDescription",
+							"width": 360,
+							"dataSource": "This:C1470.description",
+							"dataSourceTypeHint": "text",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_lnDescription"
+							},
+							"truncateMode": "withEllipsis"
+						},
+						{
+							"header": {
+								"name": "Header_lnAccount",
+								"text": "Account"
+							},
+							"name": "Column_lnAccount",
+							"width": 250,
+							"dataSource": "This:C1470.accountText",
+							"dataSourceTypeHint": "text",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_lnAccount"
+							},
+							"truncateMode": "withEllipsis"
+						},
+						{
+							"header": {
+								"name": "Header_lnQuantity",
+								"text": "Qty",
+								"textAlign": "right"
+							},
+							"name": "Column_lnQuantity",
+							"width": 70,
+							"dataSource": "This:C1470.quantity",
+							"dataSourceTypeHint": "real",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_lnQuantity"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.##;-###,###,##0.##;"
+						},
+						{
+							"header": {
+								"name": "Header_lnUnitPrice",
+								"text": "Rate",
+								"textAlign": "right"
+							},
+							"name": "Column_lnUnitPrice",
+							"width": 110,
+							"dataSource": "This:C1470.unitPrice",
+							"dataSourceTypeHint": "real",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_lnUnitPrice"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00##;-###,###,##0.00##;"
+						},
+						{
+							"header": {
+								"name": "Header_lnAmount",
+								"text": "Amount",
+								"textAlign": "right"
+							},
+							"name": "Column_lnAmount",
+							"width": 115,
+							"dataSource": "This:C1470.amount",
+							"dataSourceTypeHint": "real",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_lnAmount"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;",
+							"fontWeight": "bold"
+						},
+						{
+							"header": {
+								"name": "Header_lnTaxable",
+								"text": "Taxable"
+							},
+							"name": "Column_lnTaxable",
+							"width": 60,
+							"dataSource": "This:C1470.taxable",
+							"dataSourceTypeHint": "boolean",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_lnTaxable"
+							},
+							"controlType": "checkbox"
+						}
+					],
+					"method": "ObjectMethods/lb_dmLines.4dm",
+					"events": [
+						"onClick",
+						"onDoubleClick",
+						"onDataChange"
+					]
+				},
+				"details_bkgd": {
+					"type": "rectangle",
+					"top": 366,
+					"left": 1,
+					"width": 604,
+					"height": 180,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"details_header": {
+					"type": "rectangle",
+					"top": 366,
+					"left": 1,
+					"width": 604,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_details": {
+					"type": "text",
+					"top": 370,
+					"left": 12,
+					"width": 300,
+					"height": 17,
+					"text": "Details",
+					"fontWeight": "bold"
+				},
+				"label_reason": {
+					"type": "text",
+					"top": 398,
+					"left": 12,
+					"width": 90,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Reason"
+				},
+				"entryField_reason": {
+					"type": "input",
+					"top": 398,
+					"left": 110,
+					"width": 480,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.reason",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"dragging": "none",
+					"dropping": "custom",
+					"events": [
+						"onDataChange"
+					]
+				},
+				"label_memo": {
+					"type": "text",
+					"top": 424,
+					"left": 12,
+					"width": 90,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Memo"
+				},
+				"entryField_memo": {
+					"type": "input",
+					"top": 424,
+					"left": 110,
+					"width": 480,
+					"height": 110,
+					"dataSource": "Form:C1466.current_item.memo",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "#FFFFFF",
+					"borderStyle": "solid",
+					"dragging": "none",
+					"dropping": "custom",
+					"events": [
+						"onDataChange"
+					],
+					"stroke": "#000000",
+					"scrollbarVertical": "automatic"
+				},
+				"totals_bkgd": {
+					"type": "rectangle",
+					"top": 366,
+					"left": 613,
+					"width": 480,
+					"height": 180,
+					"sizingX": "fixed",
+					"fill": "#E4E4E4",
+					"stroke": "transparent"
+				},
+				"totals_header": {
+					"type": "rectangle",
+					"top": 366,
+					"left": 613,
+					"width": 480,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_totals": {
+					"type": "text",
+					"top": 370,
+					"left": 624,
+					"width": 300,
+					"height": 17,
+					"text": "Totals",
+					"fontWeight": "bold"
+				},
+				"label_dm_subtotal": {
+					"type": "text",
+					"top": 398,
+					"left": 625,
+					"width": 150,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Subtotal",
+					"textAlign": "right"
+				},
+				"dm_subtotal": {
+					"type": "input",
+					"top": 398,
+					"left": 800,
+					"width": 150,
+					"height": 17,
+					"dataSource": "Form:C1466.dmSubtotal",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right"
+				},
+				"label_entryField_salesTax": {
+					"type": "text",
+					"top": 424,
+					"left": 625,
+					"width": 150,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Sales tax",
+					"textAlign": "right"
+				},
+				"entryField_salesTax": {
+					"type": "input",
+					"top": 424,
+					"left": 800,
+					"width": 150,
+					"height": 17,
+					"dataSource": "Form:C1466.current_item.salesTax",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"events": [
+						"onDataChange"
+					],
+					"method": "ObjectMethods/entryField_salesTax.4dm",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right",
+					"dragging": "none",
+					"dropping": "custom"
+				},
+				"label_dm_total": {
+					"type": "text",
+					"top": 450,
+					"left": 625,
+					"width": 150,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Total",
+					"textAlign": "right"
+				},
+				"dm_total": {
+					"type": "input",
+					"top": 450,
+					"left": 800,
+					"width": 150,
+					"height": 17,
+					"dataSource": "Form:C1466.dmTotal",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right",
+					"fontWeight": "bold"
+				},
+				"label_dm_applied": {
+					"type": "text",
+					"top": 476,
+					"left": 625,
+					"width": 150,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Amount applied",
+					"textAlign": "right"
+				},
+				"dm_applied": {
+					"type": "input",
+					"top": 476,
+					"left": 800,
+					"width": 150,
+					"height": 17,
+					"dataSource": "Form:C1466.dmApplied",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right"
+				},
+				"label_dm_remaining": {
+					"type": "text",
+					"top": 502,
+					"left": 625,
+					"width": 150,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Remaining debit",
+					"textAlign": "right"
+				},
+				"dm_remaining": {
+					"type": "input",
+					"top": 502,
+					"left": 800,
+					"width": 150,
+					"height": 17,
+					"dataSource": "Form:C1466.dmRemaining",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right",
+					"fontWeight": "bold"
+				},
+				"dm_problems": {
+					"type": "input",
+					"top": 554,
+					"left": 12,
+					"width": 1080,
+					"height": 60,
+					"dataSource": "Form:C1466.dmProblems",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"stroke": "#C00000",
+					"fontSize": 11,
+					"scrollbarVertical": "automatic"
+				}
+			}
+		}
+	]
+}

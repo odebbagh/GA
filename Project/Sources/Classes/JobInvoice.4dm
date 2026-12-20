@@ -47,6 +47,7 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	$entry.setItemAction("Void the invoice..."; "JobInvoice_void"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canVoid")
 	$entry.setItemAction("Receive payment..."; "JobInvoice_receivePayment"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canReceivePayment")
 	$entry.setItemAction("Credit this invoice..."; "JobInvoice_creditMemo"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canCreditMemo")
+	$entry.setItemAction("Add a debit memo to this invoice..."; "JobInvoice_debitMemo"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canDebitMemo")
 	
 	$entry.enableTransaction()
 	

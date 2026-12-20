@@ -2741,6 +2741,110 @@
 		<field name="moreData" uuid="EFB966D1542246BFA1564F9111CC05C8" type="21" blob_switch_size="2147483647" never_null="true" id="13"/>
 		<primary_key field_name="UUID" field_uuid="693D97286BAC45B38F5E01D2CEADFC55"/>
 	</table>
+	<table name="DebitMemo" uuid="B95C79CFFE964306BF753CFF99446380" id="223">
+		<field name="UUID" uuid="90B02D0FFD3944E8BFCE79EF6DE9CAC5" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="dmNum" uuid="62A28140B74D406AB7B57BA5703B459A" type="4" never_null="true" id="2"/>
+		<field name="dmStmp" uuid="97737E3AF42044AC8E382073BF22AEE3" type="4" never_null="true" id="3"/>
+		<field name="UUID_Customer" uuid="DAE214CAFF1F4509A9040106DB206404" type="10" store_as_UUID="true" never_null="true" id="4"/>
+		<field name="UUID_JobInvoice" uuid="640DD076F0A3437F8DC527F9AE2FEBCA" type="10" store_as_UUID="true" never_null="true" id="5"/>
+		<field name="UUID_Division" uuid="78E2609F0B5F4B3E94C95FC266C87151" type="10" store_as_UUID="true" never_null="true" id="6"/>
+		<field name="reason" uuid="0A208557BCA241C98F7EA0E828C9A22F" type="10" limiting_length="255" never_null="true" id="7"/>
+		<field name="memo" uuid="27814CD35D8A449D8424BBFDD0F05ED7" type="10" never_null="true" id="8"/>
+		<field name="salesTax" uuid="53307354C4C8406E902D909C68D8F017" type="6" never_null="true" id="9"/>
+		<field name="dmTotal" uuid="E8C758F5E7FC45FDAEF7117646525BB2" type="6" never_null="true" id="10"/>
+		<field name="status" uuid="87FCCEFA2ECC42DBAC9E3FC5C318FB82" type="10" limiting_length="255" never_null="true" id="11"/>
+		<field name="postedStmp" uuid="E439ABED66F54BC8848C8BE5FD6DCFE4" type="4" never_null="true" id="12"/>
+		<field name="UUID_PostedBy" uuid="73F35817B2354E65ACCC659139666C84" type="10" store_as_UUID="true" never_null="true" id="13"/>
+		<field name="postedTotal" uuid="5970B36B79E944AA82CC6404C03AD9A3" type="6" never_null="true" id="14"/>
+		<field name="enteredBy" uuid="9B9313C55AD74093ACE609CD8C398A7D" type="10" limiting_length="255" never_null="true" id="15"/>
+		<field name="moreData" uuid="1B8E8286417B48E7BF6A32438D78403B" type="21" blob_switch_size="2147483647" never_null="true" id="16"/>
+		<primary_key field_name="UUID" field_uuid="90B02D0FFD3944E8BFCE79EF6DE9CAC5"/>
+	</table>
+	<table name="DebitMemoLine" uuid="F13E5CD784014D0CAD75224E87734662" id="224">
+		<field name="UUID" uuid="8F1E051E14D1476593305559FE8DBD6E" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="UUID_DebitMemo" uuid="0DFB4D97526445BC939D1D15F9679FED" type="10" store_as_UUID="true" never_null="true" id="2"/>
+		<field name="lineNum" uuid="D721515FF82E4FBA8964E7D371131E79" type="4" never_null="true" id="3"/>
+		<field name="description" uuid="D90FA84E3BD5443B85418A036EC8BB08" type="10" never_null="true" id="4"/>
+		<field name="quantity" uuid="7506308105AE4FE994936B28F2773C2F" type="6" never_null="true" id="5"/>
+		<field name="unitPrice" uuid="1CD3E455DFEB478C9BEB78816D40ED40" type="6" never_null="true" id="6"/>
+		<field name="amount" uuid="F8F37C617C03403781F38B42B0FD355A" type="6" never_null="true" id="7"/>
+		<field name="taxable" uuid="6C226A3E3AEA4C73A5BDC10416A4CEF8" type="1" never_null="true" id="8"/>
+		<field name="UUID_GLAccount" uuid="9308A694EF9A49D9947EAE9DA8CA97D6" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="moreData" uuid="AB92C62D93554A13B04C81AF78DFA4D4" type="21" blob_switch_size="2147483647" never_null="true" id="10"/>
+		<primary_key field_name="UUID" field_uuid="8F1E051E14D1476593305559FE8DBD6E"/>
+	</table>
+	<relation uuid="04837665FCB74CFA80CAFBA7B63D9C29" name_Nto1="customer" name_1toN="debitMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="DAE214CAFF1F4509A9040106DB206404" name="UUID_Customer">
+				<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="37676CD94E8B423595ED98B5C0E9CF89" name="UUID">
+				<table_ref uuid="96D1CE81460A4F75B3F4275138C8F778" name="Customer"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="3A7B2A6DD8004A978F341B5ED494483C" name_Nto1="invoice" name_1toN="debitMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="640DD076F0A3437F8DC527F9AE2FEBCA" name="UUID_JobInvoice">
+				<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="665BE88AE92589409E64B35A9DB0075E" name="UUID">
+				<table_ref uuid="FD34803EFD49454B9F38092174A0003C" name="JobInvoice"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="BFABB4B028E34E97B4F063D2BC0F7BDC" name_Nto1="division" name_1toN="debitMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="78E2609F0B5F4B3E94C95FC266C87151" name="UUID_Division">
+				<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3B46C986029743428A30E84AA5F8ADC4" name="UUID">
+				<table_ref uuid="F25CD20FCCFE2044A3D568BAFE905227" name="Division"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="E86DB70CEB164E1FA4EFC97440067523" name_Nto1="postedBy" name_1toN="postedDebitMemos" state="1">
+		<related_field kind="source">
+			<field_ref uuid="73F35817B2354E65ACCC659139666C84" name="UUID_PostedBy">
+				<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="34E9F9D48BE14DCD95127852F83BF1FB" name="UUID">
+				<table_ref uuid="2C75E07E18FC4733A8C98A0B31D40656" name="sfw_User"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="2D7EC45B92C74EEDBE7C41AE11D5330C" name_Nto1="debitMemo" name_1toN="lines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="0DFB4D97526445BC939D1D15F9679FED" name="UUID_DebitMemo">
+				<table_ref uuid="F13E5CD784014D0CAD75224E87734662" name="DebitMemoLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="90B02D0FFD3944E8BFCE79EF6DE9CAC5" name="UUID">
+				<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="F982E8BBAF144655BA93615A0AAD2FBA" name_Nto1="account" name_1toN="debitMemoLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="9308A694EF9A49D9947EAE9DA8CA97D6" name="UUID_GLAccount">
+				<table_ref uuid="F13E5CD784014D0CAD75224E87734662" name="DebitMemoLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
 	<relation uuid="48BF3CA6643C42EEBB0F6D2C17BFE638" name_Nto1="customer" name_1toN="customerTransactions" state="1">
 		<related_field kind="source">
 			<field_ref uuid="7C124F86FCBC40FDB441FED3EDDF305D" name="UUID_Customer">
@@ -5669,6 +5773,41 @@
 			</field_ref>
 		</related_field>
 	</relation>
+	<index kind="regular" unique_keys="true" uuid="EDC79522810D4A69A9101F5C5F108C1C" type="7">
+		<field_ref uuid="90B02D0FFD3944E8BFCE79EF6DE9CAC5" name="UUID">
+			<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="8D3241D28A584920B5153EDA959A498C" type="1">
+		<field_ref uuid="62A28140B74D406AB7B57BA5703B459A" name="dmNum">
+			<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="A7EA12EA8D7A41DAA08A01AFF652A708" type="3">
+		<field_ref uuid="DAE214CAFF1F4509A9040106DB206404" name="UUID_Customer">
+			<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="590E0A83D1154187B62983F97992EA25" type="3">
+		<field_ref uuid="640DD076F0A3437F8DC527F9AE2FEBCA" name="UUID_JobInvoice">
+			<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="A30FE70B5AF546F5AB4B545D9F1A1574" type="1">
+		<field_ref uuid="87FCCEFA2ECC42DBAC9E3FC5C318FB82" name="status">
+			<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="AB273A16028343CCBC444BF2D3B8D843" type="7">
+		<field_ref uuid="8F1E051E14D1476593305559FE8DBD6E" name="UUID">
+			<table_ref uuid="F13E5CD784014D0CAD75224E87734662" name="DebitMemoLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="08302DC777AB440E8DF624C81C111D26" type="3">
+		<field_ref uuid="0DFB4D97526445BC939D1D15F9679FED" name="UUID_DebitMemo">
+			<table_ref uuid="F13E5CD784014D0CAD75224E87734662" name="DebitMemoLine"/>
+		</field_ref>
+	</index>
 	<index kind="regular" uuid="005E48A922A4464DB92973931B467ACF" type="3">
 		<field_ref uuid="17F71D68FA714CE9A75ED79CA63E3BE2" name="UUID_Lead">
 			<table_ref uuid="4CA431297F2C42BE99FD232A56928CE7" name="Interaction"/>

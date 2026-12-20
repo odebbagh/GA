@@ -6,6 +6,8 @@
 // - An INVOICE says "the customer owes us 1,000". Its OPEN BALANCE is what is still unpaid.
 // - A CREDIT MEMO says "we owe the customer 200" (damaged parts credited back). It is shown as a
 //   negative amount; the part not yet taken off an invoice is its open balance (negative too).
+// - A DEBIT MEMO says "the customer owes us 500 more". Added to an invoice, it raises the open
+//   balance of that invoice and shows "Applied"; on its own, its total is open until collected.
 // - A PAYMENT is money received. The part not applied to an invoice is a credit of the customer
 //   (negative open balance) until it is used.
 // So the open balances of one customer added together give what the customer owes (or, when
@@ -14,12 +16,13 @@
 // The rows are a summary: the documents stay the truth. The services that put documents in or
 // out of the books rewrite their rows, inside their own transaction: ga_invoicePosting._save
 // (post, repost, unpost, void), ga_receivables.writePayment / voidPayment, ga_creditMemos
-// ._writeApplications / voidMemo. (ORDA afterSave events would be simpler, but 4D 20 R10 does
+// ._writeApplications / voidMemo, ga_debitMemos.writeMemo / voidMemo. (ORDA afterSave events would be simpler, but 4D 20 R10 does
 // not run them.) rebuildAll() rewrites the whole table (_fix_customerTransactions, the end of
 // _import_accounting, and the list action "Rebuild the list...").
 //
 // Which documents get a row: invoices posted here, legacy invoices imported open
-// (moreData.legacyAR), posted credit memos and legacy memo credits, posted payments and legacy
+// (moreData.legacyAR), posted credit memos and legacy memo credits, posted debit memos, posted
+// payments and legacy
 // credits; a void one keeps its row with the status Void when it had been posted. Drafts and
 // the older legacy invoices (paid in legacy) have none.
 singleton Class constructor
@@ -44,6 +47,18 @@ Function refreshMemo($uuid : Text)
 	For each ($item; ds.CMItem.query("UUID_CreditMemo = :1"; $uuid))
 		This.refreshInvoice($item.UUID_JobInvoice)
 	End for each 
+	
+	// the debit memo and the invoice it is added to
+Function refreshDebitMemo($uuid : Text)
+	var $memo : cs.DebitMemoEntity
+	If (This._isEmpty($uuid))
+		return 
+	End if 
+	$memo:=ds.DebitMemo.get($uuid)
+	This._write("Debit memo"; $uuid; This.debitMemoRow($memo))
+	If ($memo#Null)
+		This.refreshInvoice($memo.UUID_JobInvoice)
+	End if 
 	
 	// the payment and the invoices it pays
 Function refreshPayment($uuid : Text)
@@ -142,6 +157,35 @@ Function memoRow($memo : cs.CreditMemoEntity)->$row : Object
 			$row.status:="Unapplied"
 	End case 
 	
+Function debitMemoRow($memo : cs.DebitMemoEntity)->$row : Object
+	var $open : Real
+	var $due : Date
+	If ($memo=Null)
+		return 
+	End if 
+	Case of 
+		: ($memo.status="Void")
+			If ($memo.postedStmp=0)
+				return 
+			End if 
+		: (Not(cs.ga_debitMemos.me.isPosted($memo)))
+			return 
+	End case 
+	// due as its invoice, else 30 days after its date
+	$due:=($memo.invoice#Null) ? $memo.invoice.dueDate : !00-00-00!
+	If ($due=!00-00-00!)
+		$due:=Add to date($memo.debitMemoDate; 0; 0; 30)
+	End if 
+	$row:=This._row(String($memo.dmNum); $memo.debitMemoDate; $due; $memo.UUID_Customer; Round($memo.postedTotal; 2))
+	$row.reference:=$memo.invoiceNumberText
+	If ($memo.status="Void")
+		$row.status:="Void"
+		return 
+	End if 
+	$open:=cs.ga_debitMemos.me.openAmount($memo)
+	$row.openBalance:=$open
+	$row.status:=cs.ga_debitMemos.me.stateText($memo)
+	
 Function paymentRow($payment : cs.CustomerPaymentEntity)->$row : Object
 	var $amount; $left : Real
 	If ($payment=Null)
@@ -222,12 +266,16 @@ Function rebuildAll()->$report : Text
 	For each ($e; ds.CreditMemo.query("status = :1 OR status = :2 OR isLegacy = :3"; "Posted"; "Void"; True))
 		$n+=Num(This._write("Credit memo"; $e.UUID; This.memoRow($e)))
 	End for each 
+	For each ($e; ds.DebitMemo.query("status = :1 OR status = :2"; "Posted"; "Void"))
+		$n+=Num(This._write("Debit memo"; $e.UUID; This.debitMemoRow($e)))
+	End for each 
 	For each ($e; ds.CustomerPayment.all())
 		$n+=Num(This._write("Payment"; $e.UUID; This.paymentRow($e)))
 	End for each 
 	$report:="Customer transactions rebuilt: "+String($n)+" rows ("+\
 		String(ds.CustomerTransaction.query("kind = :1"; "Invoice").length)+" invoices, "+\
 		String(ds.CustomerTransaction.query("kind = :1"; "Credit memo").length)+" credit memos, "+\
+		String(ds.CustomerTransaction.query("kind = :1"; "Debit memo").length)+" debit memos, "+\
 		String(ds.CustomerTransaction.query("kind = :1"; "Payment").length)+" payments), "+\
 		String(ds.CustomerTransaction.query("isOpen = :1"; True).length)+" open, total open "+\
 		String(ds.CustomerTransaction.query("isOpen = :1"; True).sum("openBalance"); "###,###,##0.00")+\

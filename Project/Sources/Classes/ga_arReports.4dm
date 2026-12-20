@@ -54,6 +54,7 @@ Function openOn($row : cs.CustomerTransactionEntity; $asOf : Date)->$open : Real
 	var $end : Integer
 	var $invoice : cs.JobInvoiceEntity
 	var $memo : cs.CreditMemoEntity
+	var $debit : cs.DebitMemoEntity
 	var $lines : cs.CustomerPaymentLineSelection
 	var $items : cs.CMItemSelection
 	$end:=cs.sfw_stmp.me.build($asOf; ?23:59:59?)
@@ -65,7 +66,11 @@ Function openOn($row : cs.CustomerTransactionEntity; $asOf : Date)->$open : Real
 			End if 
 			$lines:=cs.ga_receivables.me.linesOf($invoice.UUID; "").query("payment.paymentStmp <= :1"; $end)
 			$items:=cs.ga_creditMemos.me.appliedToInvoice($invoice.UUID; "")
-			$open:=cs.ga_receivables.me.startingBalance($invoice)-$lines.sum("amountApplied")-$lines.sum("discountTaken")-This._appliedBy($items; $end)
+			$open:=cs.ga_receivables.me.startingBalance($invoice)+This._debitsBy($invoice.UUID; $asOf)-$lines.sum("amountApplied")-$lines.sum("discountTaken")-This._appliedBy($items; $end)
+		: ($row.kind="Debit memo")
+			// a stand-alone memo: its total (what payments collected since is not followed yet, job 1h)
+			$debit:=ds.DebitMemo.get($row.sourceUUID)
+			$open:=cs.ga_debitMemos.me.openAmount($debit)
 		: ($row.kind="Credit memo")
 			$memo:=ds.CreditMemo.get($row.sourceUUID)
 			If ($memo=Null)
@@ -99,7 +104,7 @@ Function totals($items : Collection)->$totals : Object
 	For each ($item; $items)
 		$totals.buckets[$item.bucket]:=Round($totals.buckets[$item.bucket]+$item.open; 2)
 		$totals.total:=Round($totals.total+$item.open; 2)
-		If ($item.kind="Invoice") && ($item.daysLate>0)
+		If (($item.kind="Invoice") || ($item.kind="Debit memo")) && ($item.daysLate>0)
 			$totals.pastDue:=Round($totals.pastDue+$item.open; 2)
 		End if 
 	End for each 
@@ -323,7 +328,7 @@ Function statementDocument($customer : cs.CustomerEntity; $asOf : Date)->$doc : 
 	For each ($item; $items)
 		$row:=WP Table append row($table; $item.kind; $item.number; String($item.date); This._d($item.due); $item.reference; This._m($item.amount); This._m($item.open); ($item.daysLate>0) ? String($item.daysLate) : "")
 		WP SET ATTRIBUTES($row; wk font bold; False)
-		If ($item.kind="Invoice") && ($item.daysLate>0)
+		If ($item.daysLate>0)
 			WP SET ATTRIBUTES($row; wk text color; "#A00000")
 		End if 
 		$n+=1
@@ -465,11 +470,21 @@ Function mailStatement($customer : cs.CustomerEntity; $asOf : Date; $withInvoice
 	
 	// MARK: - Private
 	
+	// what debit memos dated on or before $asOf added to an invoice
+Function _debitsBy($invoiceUUID : Text; $asOf : Date)->$amount : Real
+	var $memo : cs.DebitMemoEntity
+	For each ($memo; cs.ga_debitMemos.me.addedToInvoice($invoiceUUID; ""))
+		If ($memo.debitMemoDate<=$asOf)
+			$amount:=$amount+$memo.postedTotal
+		End if 
+	End for each 
+	$amount:=Round($amount; 2)
+	
 Function _item($row : cs.CustomerTransactionEntity; $open : Real; $asOf : Date)->$item : Object
 	var $days : Integer
 	$item:=New object("kind"; $row.kind; "number"; $row.number; "date"; $row.docDate; "due"; $row.dueDate; "reference"; $row.reference; \
 		"customerUUID"; $row.UUID_Customer; "customer"; $row.customerName; "amount"; $row.amount; "open"; $open; "daysLate"; 0; "bucket"; 0)
-	If ($row.kind="Invoice")
+	If ($row.kind="Invoice") || ($row.kind="Debit memo")
 		$days:=$asOf-(($row.dueDate=!00-00-00!) ? Add to date($row.docDate; 0; 0; 30) : $row.dueDate)
 		$item.daysLate:=($days>0) ? $days : 0
 	Else 

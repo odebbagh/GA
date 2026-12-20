@@ -32,6 +32,8 @@
 // subtracted from the open balance like payments, and the credit left on a memo is part of what
 // the customer is owed (customerMemoCredit). That credit is on Accounts receivable, not on
 // Customer advances, so an "Apply credit" payment does not use it: it is applied from the memo.
+// Debit memos (ga_debitMemos, job 1i) do the opposite: one added to an invoice raises its open
+// balance (debitsOnInvoice); a stand-alone one is its own open item (customerOpenDebits).
 singleton Class constructor
 	This:C1470._noUUID:="0"*32
 
@@ -68,7 +70,11 @@ Function openBalance($invoice : cs:C1710.JobInvoiceEntity; $excludePaymentUUID :
 		return
 	End if
 	$lines:=This:C1470.linesOf($invoice.UUID; $excludePaymentUUID)
-	$open:=Round:C94(This:C1470.startingBalance($invoice)-$lines.sum("amountApplied")-$lines.sum("discountTaken")-This:C1470.creditsApplied($invoice.UUID; $excludeMemoUUID); 2)
+	$open:=Round:C94(This:C1470.startingBalance($invoice)+This:C1470.debitsAdded($invoice.UUID)-$lines.sum("amountApplied")-$lines.sum("discountTaken")-This:C1470.creditsApplied($invoice.UUID; $excludeMemoUUID); 2)
+
+	// what debit memos added to the invoice (ga_debitMemos)
+Function debitsAdded($invoiceUUID : Text)->$amount : Real
+	$amount:=cs:C1710.ga_debitMemos.me.debitsOnInvoice($invoiceUUID; "")
 
 	// what credit memos took off the invoice ($excludeMemoUUID: but that memo)
 Function creditsApplied($invoiceUUID : Text; $excludeMemoUUID : Text)->$amount : Real
@@ -84,7 +90,7 @@ Function amountPaid($invoice : cs:C1710.JobInvoiceEntity)->$paid : Real
 	If (Not:C34(cs:C1710.ga_invoicePosting.me.isPosted($invoice))) && Not:C34($invoice.isLegacy)
 		return
 	End if
-	$paid:=Round:C94($billed-This:C1470.openBalance($invoice; ""); 2)
+	$paid:=Round:C94($billed+This:C1470.debitsAdded($invoice.UUID)-This:C1470.openBalance($invoice; ""); 2)
 
 	// "" (nothing paid yet, or not in the books), "Partially paid" or "Paid"
 Function paymentState($invoice : cs:C1710.JobInvoiceEntity)->$state : Text
@@ -107,9 +113,9 @@ Function paymentState($invoice : cs:C1710.JobInvoiceEntity)->$state : Text
 			$state:="Partially paid"
 	End case
 
-	// payments or credit memos applied to the invoice (a void or draft invoice must have none)
+	// payments, credit memos or debit memos on the invoice (a void or draft invoice must have none)
 Function hasPayments($invoice : cs:C1710.JobInvoiceEntity)->$has : Boolean
-	$has:=(This:C1470.linesOf($invoice.UUID; "").query("amountApplied # :1 OR discountTaken # :1"; 0).length>0) || (This:C1470.creditsApplied($invoice.UUID; "")#0)
+	$has:=(This:C1470.linesOf($invoice.UUID; "").query("amountApplied # :1 OR discountTaken # :1"; 0).length>0) || (This:C1470.creditsApplied($invoice.UUID; "")#0) || (This:C1470.debitsAdded($invoice.UUID)#0)
 
 	// the early payment discount allowed for a payment on $date (its term: "2% 10 Net 30"), on
 	// what was billed, never more than what is open
@@ -135,13 +141,13 @@ Function suggestedDiscount($invoice : cs:C1710.JobInvoiceEntity; $date : Date; $
 Function postedInvoicesOf($customerUUID : Text)->$invoices : cs:C1710.JobInvoiceSelection
 	$invoices:=ds:C1482.JobInvoice.query("UUID_Customer = :1 AND status = :2"; $customerUUID; "Posted").orderBy("dueStmp asc, invoiceStmp asc, invoiceNumber asc")
 
-	// what the customer still owes on its invoices
+	// what the customer still owes on its invoices and its stand-alone debit memos
 Function customerOwed($customerUUID : Text)->$owed : Real
 	var $invoice : cs:C1710.JobInvoiceEntity
 	For each ($invoice; This:C1470.postedInvoicesOf($customerUUID))
 		$owed:=$owed+This:C1470.openBalance($invoice; "")
 	End for each
-	$owed:=Round:C94($owed; 2)
+	$owed:=Round:C94($owed+cs:C1710.ga_debitMemos.me.customerOpenDebits($customerUUID); 2)
 
 	// the money received from the customer and not used yet ($excludePaymentUUID: but that one)
 Function customerCredit($customerUUID : Text; $excludePaymentUUID : Text)->$credit : Real
@@ -170,6 +176,7 @@ Function customersWithBalance()->$customers : Collection
 	$uuids:=ds:C1482.JobInvoice.query("status = :1"; "Posted").distinct("UUID_Customer")
 	$uuids.combine(ds:C1482.CustomerPayment.query("status = :1 AND unappliedAmount # :2"; "Posted"; 0).distinct("UUID_Customer"))
 	$uuids.combine(ds:C1482.CreditMemo.query("status = :1"; "Posted").distinct("UUID_Customer"))
+	$uuids.combine(ds:C1482.DebitMemo.query("status = :1"; "Posted").distinct("UUID_Customer"))
 	$uuids:=$uuids.distinct()
 	$customers:=New collection:C1472
 	For each ($uuid; $uuids)

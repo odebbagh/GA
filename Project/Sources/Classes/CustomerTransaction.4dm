@@ -1,10 +1,10 @@
-// CustomerTransaction: one row per customer document in the books (invoice, credit memo,
-// payment), written by ga_customerTransactions. Two entries list it, as in the client's mockups:
+// CustomerTransaction: one row per customer document in the books (invoice, credit memo, debit
+// memo, payment), written by ga_customerTransactions. Two entries list it, as in the client's mockups:
 // - Sales Transactions (salesTransactions): every document, with its status;
 // - Received Transactions (receivedTransactions, declared in goldenAltos_definition): only what
 //   is still open, with its open balance; a document fully paid or applied drops off.
 // Rows are read-only: the panel shows the row and opens the real document.
-// Amounts are signed as the customer's balance sees them: an invoice is +, a credit memo or a
+// Amounts are signed as the customer's balance sees them: an invoice or a debit memo is +, a credit memo or a
 // payment is -. The open balances of a customer added together give what it owes.
 Class extends DataClass
 
@@ -86,7 +86,7 @@ Function _moreColumns($entry : cs.sfw_definitionEntry)
 Function _typeViews($entry : cs.sfw_definitionEntry; $prefix : Text)
 	var $view : cs.sfw_definitionView
 	var $kind : Text
-	For each ($kind; ["Invoice"; "Credit memo"; "Payment"])
+	For each ($kind; ["Invoice"; "Credit memo"; "Debit memo"; "Payment"])
 		$view:=cs.sfw_definitionView.new($prefix+Replace string($kind; " "; "")+"s"; $kind+"s"; "derivedFrom:main"; $entry)
 		$view.setSubset((($prefix="open") ? "open" : "all")+Replace string($kind; " "; "")+"s")
 		$entry.setView($view)
@@ -104,6 +104,9 @@ Function allInvoices()->$rows : cs.CustomerTransactionSelection
 Function allCreditmemos()->$rows : cs.CustomerTransactionSelection
 	$rows:=This.query("kind = :1"; "Credit memo")
 	
+Function allDebitmemos()->$rows : cs.CustomerTransactionSelection
+	$rows:=This.query("kind = :1"; "Debit memo")
+	
 Function allPayments()->$rows : cs.CustomerTransactionSelection
 	$rows:=This.query("kind = :1"; "Payment")
 	
@@ -112,6 +115,9 @@ Function openInvoices()->$rows : cs.CustomerTransactionSelection
 	
 Function openCreditmemos()->$rows : cs.CustomerTransactionSelection
 	$rows:=This.query("isOpen = :1 AND kind = :2"; True; "Credit memo")
+	
+Function openDebitmemos()->$rows : cs.CustomerTransactionSelection
+	$rows:=This.query("isOpen = :1 AND kind = :2"; True; "Debit memo")
 	
 Function openPayments()->$rows : cs.CustomerTransactionSelection
 	$rows:=This.query("isOpen = :1 AND kind = :2"; True; "Payment")

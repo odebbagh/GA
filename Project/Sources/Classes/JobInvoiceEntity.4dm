@@ -148,6 +148,10 @@ local Function get canReceivePayment()->$can : Boolean
 local Function get canCreditMemo()->$can : Boolean
 	$can:=(This:C1470.status="Posted") && Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID(String:C10(This:C1470.UUID_Customer)))
 
+	// a debit memo can be added to it (job 1i): in the books, with a customer (as a credit memo)
+local Function get canDebitMemo()->$can : Boolean
+	$can:=This:C1470.canCreditMemo
+
 local Function get canVoid()->$can : Boolean
 	$can:=(This:C1470.stateText="Draft") || This:C1470.canUnpost
 
