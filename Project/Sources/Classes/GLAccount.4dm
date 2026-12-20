@@ -28,13 +28,14 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	$entry.setPanelPage(1; ""; "Account")
 	$entry.setPanelPage(2; ""; "Register")
 
-	$entry.setLBItemsColumn("glac"; "Number"; "width:90")
-	$entry.setLBItemsColumn("nameInList"; "Name"; "width:260")
+	// Balance right after Name: the list pane is about 460 px wide (sfw splitter), so it stays visible
+	$entry.setLBItemsColumn("glac"; "Number"; "width:80")
+	$entry.setLBItemsColumn("nameInList"; "Name"; "width:240")
+	$entry.setLBItemsColumn("balanceToday"; "Balance"; "width:110"; "type:num"; "right"; "headerRight"; "format:###,###,##0.00;-###,###,##0.00;")
 	$entry.setLBItemsColumn("accountType"; "Type"; "width:150")
 	$entry.setLBItemsColumn("detailTypeName"; "Type detail"; "width:190")
 	$entry.setLBItemsColumn("parentGlac"; "Parent"; "width:80")
 	$entry.setLBItemsColumn("defaultKeyLabel"; "Role"; "width:200")
-	$entry.setLBItemsColumn("balanceToday"; "Balance"; "width:110"; "type:num"; "right"; "headerRight"; "format:###,###,##0.00;-###,###,##0.00;")
 
 	$entry.setLBItemsOrderBy("fullAccountName")  // sub-accounts right under their parent
 	$entry.setLBItemsOrderBy("glac")
