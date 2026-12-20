@@ -47,7 +47,9 @@ Function run()->$report : Collection
 		New object:C1471("name"; "checkInvoicePosting"; "label"; "Invoice posting: post, edit, unpost, void, not shipped / PO over refused"); \
 		New object:C1471("name"; "checkReceivePayment"; "label"; "Receive payment: discount, partial / full, credit kept and applied, void, refusals"); \
 		New object:C1471("name"; "checkBankDeposit"; "label"; "Make deposit and transfer: payments out of Undeposited funds, other money, fee, void, refusals"); \
-		New object:C1471("name"; "checkCreditMemo"; "label"; "Credit memos: from an invoice (entry, PO, balance), stand-alone credit applied later, refusals, void"))
+		New object:C1471("name"; "checkCreditMemo"; "label"; "Credit memos: from an invoice (entry, PO, balance), stand-alone credit applied later, refusals, void"); \
+		New object:C1471("name"; "checkReceivablesData"; "label"; "Receivables: A/R account = open invoices - open credits (apart from the legacy gap), lists up to date"); \
+		New object:C1471("name"; "checkReceivablesList"; "label"; "Sales / Received Transactions follow invoices, payments, credit memos and voids, with the A/R account"))
 	
 	For each ($check; $checks)
 		This:C1470.step:=""  // a check may name where it is, for the error line
@@ -1966,6 +1968,220 @@ Function checkCreditMemo()->$r : Object
 	$r:=This:C1470._r($problems.length=0; Choose:C955($problems.length=0; "A 1000+80 tax and B 500 posted; memo 1 from A (200 + 16 tax) applied to A: A owes 864, Dr credit memos / Dr tax / Cr A/R, PO gets 216 back, unpost A refused; over-apply, more than billed, negative refused; memo 2 (300) kept as credit then applied to B with no entry; memo 1 voided (A owes 1080 again, PO back); closed month refused; trial balance balanced"; $problems.join("; ")); "Send this line to Claude.")
 
 	// checks then writes a credit memo, as the panel does; a problem is added to $problems
+	// Phase 1g. Data: the A/R account against what the customers owe (open invoices minus open
+	// credit memos, ga_arReports.booksCheck); only the legacy gap recorded at the migration may
+	// stay between them. Customer advances against the money received and not used yet. The rows
+	// of Sales / Received Transactions against the documents: a posted document without its row,
+	// a customer whose list total is not what Receive payment says (ga_receivables.customerBalance).
+Function checkReceivablesData()->$r : Object
+	var $items; $problems; $wrong : Collection
+	var $check; $gap; $line : Object
+	var $missing; $stale : Integer
+	var $ar : cs:C1710.ga_arReports
+	var $tx : cs:C1710.ga_customerTransactions
+	var $docs : Collection
+	var $doc : Object
+	var $e : 4D:C1709.Entity
+	var $stored : cs:C1710.CustomerTransactionEntity
+
+	$problems:=New collection:C1472
+	$ar:=cs:C1710.ga_arReports.me
+	This:C1470.step:="rows of the documents"
+	// each document's row as ga_customerTransactions would write it now, against the stored one
+	$tx:=cs:C1710.ga_customerTransactions.me
+	$docs:=New collection:C1472
+	For each ($e; ds:C1482.JobInvoice.query("status = :1 OR status = :2 OR isLegacy = :3"; "Posted"; "Void"; True:C214))
+		$docs.push(New object:C1471("uuid"; $e.UUID; "row"; $tx.invoiceRow($e)))
+	End for each
+	For each ($e; ds:C1482.CreditMemo.query("status = :1 OR status = :2 OR isLegacy = :3"; "Posted"; "Void"; True:C214))
+		$docs.push(New object:C1471("uuid"; $e.UUID; "row"; $tx.memoRow($e)))
+	End for each
+	For each ($e; ds:C1482.CustomerPayment.all())
+		$docs.push(New object:C1471("uuid"; $e.UUID; "row"; $tx.paymentRow($e)))
+	End for each
+	For each ($doc; $docs)
+		$stored:=ds:C1482.CustomerTransaction.query("sourceUUID = :1"; $doc.uuid).first()
+		Case of
+			: ($doc.row=Null:C1517) && ($stored#Null:C1517)
+				$stale+=1
+			: ($doc.row=Null:C1517)
+			: ($stored=Null:C1517)
+				$missing+=1
+			: (Round:C94($stored.openBalance-Num:C11($doc.row.openBalance); 2)#0) || ($stored.status#String:C10($doc.row.status))
+				$stale+=1
+		End case
+	End for each
+	If ($missing>0)
+		$problems.push(String:C10($missing)+" document(s) missing from Sales Transactions")
+	End if
+	If ($stale>0)
+		$problems.push(String:C10($stale)+" row(s) of Sales Transactions not up to date (open balance or status)")
+	End if
+
+	This:C1470.step:="customer totals"
+	$items:=$ar.openItems(Current date:C33; "")
+	$wrong:=New collection:C1472
+	For each ($line; $ar.summary($items))
+		If (Abs:C99($line.total-cs:C1710.ga_receivables.me.customerBalance($line.customerUUID))>0.01)
+			$wrong.push($line.customer)
+		End if
+	End for each
+	If ($wrong.length>0)
+		$problems.push(String:C10($wrong.length)+" customer(s) whose list total is not their balance in Receive payment: "+$wrong.slice(0; 5).join(", "))
+	End if
+
+	This:C1470.step:="books"
+	$check:=$ar.booksCheck($items; Current date:C33)
+	$gap:=$check.ar.legacyGap
+	If (Not:C34($gap.recorded))
+		$problems.push("the legacy A/R gap was never recorded (A/R account "+String:C10($check.ar.books; "###,###,##0.00")+", open items "+String:C10($check.ar.list; "###,###,##0.00")+")")
+	Else
+		If ($check.ar.unexplained#0)
+			$problems.push("A/R account "+String:C10($check.ar.books; "###,###,##0.00")+" - open items "+String:C10($check.ar.list; "###,###,##0.00")+" = "+String:C10($check.ar.difference; "###,###,##0.00")+", the legacy gap is "+String:C10($gap.amount; "###,###,##0.00")+": "+String:C10($check.ar.unexplained; "###,###,##0.00")+" is new")
+		End if
+	End if
+	If ($check.advances.difference#0)
+		$problems.push("Customer advances account "+String:C10($check.advances.books; "###,###,##0.00")+" but money received and not used "+String:C10($check.advances.list; "###,###,##0.00"))
+	End if
+
+	$r:=This:C1470._r($problems.length=0; Choose:C955($problems.length=0; \
+		String:C10($items.length)+" open items, "+String:C10($check.ar.list; "###,###,##0.00")+" owed = A/R account "+String:C10($check.ar.books; "###,###,##0.00")+" minus the legacy gap "+String:C10($gap.amount; "###,###,##0.00")+"; advances "+String:C10($check.advances.books; "###,###,##0.00")+"; every posted document listed"; \
+		$problems.join("; ")); \
+		"Gap never recorded, rows missing or not up to date: run _fix_customerTransactions (it rebuilds the lists and records the gap the first time). A new A/R difference: look for journal entries posted by hand on the A/R account (Chart of Accounts > the account > its lines), or send this line to Claude.")
+
+	// Phase 1g. On throwaway records, in a cancelled transaction: two invoices posted, a partial
+	// payment, a credit memo, a void; after each step the rows of Sales / Received Transactions
+	// (status, open balance) and the change of the A/R account must match.
+Function checkReceivablesList()->$r : Object
+	var $customer : cs:C1710.CustomerEntity
+	var $po : cs:C1710.PurchaseOrderEntity
+	var $invA; $invB : cs:C1710.JobInvoiceEntity
+	var $pay : cs:C1710.CustomerPaymentEntity
+	var $memo : cs:C1710.CreditMemoEntity
+	var $res : Object
+	var $rows; $lines; $problems : Collection
+	var $key : Text
+	var $account; $arAccount : cs:C1710.GLAccountEntity
+	var $arStart : Real
+	var $cm : cs:C1710.ga_creditMemos
+	var $invoice : cs:C1710.JobInvoiceEntity
+
+	ds:C1482.startTransaction()
+	This:C1470.inTransaction:=True:C214
+	$problems:=New collection:C1472
+	$cm:=cs:C1710.ga_creditMemos.me
+
+	This:C1470.step:="test records"
+	cs:C1710.ga_ledger.me.setClosingDate(!00-00-00!)
+	For each ($key; New collection:C1472("DefaultA/R"; "UndepositedFunds"; "DefaultCustomerAdvance"; "DefaultSalesDiscounts"; "DefaultSales"; "DefaultSalesTaxPayable"; "DefaultCreditMemos"))
+		If (cs:C1710.ga_ledger.me.defaultAccount($key; "")=Null:C1517)
+			$account:=ds:C1482.GLAccount.new()
+			$account.glac:="ZZ"+$key
+			$account.fullAccountName:=$account.glac
+			$account.description:="ZZ demo check "+$key
+			Case of
+				: ($key="DefaultCustomerAdvance") || ($key="DefaultSalesTaxPayable")
+					$account.accountType:="Other Current Liability"
+				: ($key="DefaultSalesDiscounts") || ($key="DefaultSales") || ($key="DefaultCreditMemos")
+					$account.accountType:="Income"
+				Else
+					$account.accountType:="Other Current Asset"
+			End case
+			$account.accountTypeCode:=cs:C1710.ga_ledger.me.typeCode($account.accountType)
+			$account.defaultKey:=$key
+			$account.UUID_Division:="0"*32
+			$res:=$account.save()
+		End if
+	End for each
+	$arAccount:=cs:C1710.ga_ledger.me.defaultAccount("DefaultA/R"; "")
+	$arStart:=cs:C1710.ga_ledger.me.accountBalance($arAccount; Current date:C33; "")
+	$customer:=ds:C1482.Customer.new()
+	$customer.name:="ZZ demo check receivables"
+	$customer.code:="ZZREC"
+	$res:=$customer.save()
+	$po:=ds:C1482.PurchaseOrder.new()
+	$po.poNumber:=Num:C11(ds:C1482.PurchaseOrder.all().max("poNumber"))+1005
+	$po.poAmount:=3000
+	$po.amountBilled:=0
+	$po.UUID_Customer:=$customer.UUID
+	$res:=$po.save()
+	$invA:=This:C1470._paymentTestInvoice($po; $customer; "ZZRECA"; 1000; 1005)
+	$invB:=This:C1470._paymentTestInvoice($po; $customer; "ZZRECB"; 400; 1006)
+
+	This:C1470.step:="post"
+	For each ($invoice; New collection:C1472($invA; $invB))
+		$res:=cs:C1710.ga_invoicePosting.me.post($invoice; Current date:C33)
+		If (Not:C34($res.success))
+			$problems.push("invoice "+$invoice.invoiceNumber+" not posted: "+$res.errors.join(" "))
+		End if
+	End for each
+	This:C1470._listStep("after posting A 1000 and B 400"; $customer; New collection:C1472("A Open 1000"; "B Open 400"); 1400; $arStart; $arAccount; $invA; $invB; $problems)
+
+	This:C1470.step:="partial payment"
+	$pay:=This:C1470._paymentTestNew($customer; 600)
+	$rows:=cs:C1710.ga_receivables.me.rowsForPayment($pay; True:C214)
+	$rows.query("UUID_JobInvoice = :1"; $invA.UUID).first().apply:=600
+	This:C1470._paymentTestWrite($pay; $rows; $problems)
+	This:C1470._listStep("after a payment of 600 on A"; $customer; New collection:C1472("A Partially paid 400"; "B Open 400"; "payment Closed"); 800; $arStart; $arAccount; $invA; $invB; $problems)
+
+	This:C1470.step:="credit memo"
+	$memo:=ds:C1482.CreditMemo.new()
+	$memo.loadAfterCreation()
+	$lines:=$cm.fillFromInvoice($memo; $invB)
+	$lines[0].quantity:=1
+	$lines[0].unitPrice:=400
+	$lines[0].amount:=400
+	$memo.salesTax:=0
+	$memo.reason:="ZZ demo check: B credited in full"
+	$rows:=$cm.rowsToApply($memo; True:C214)
+	$rows.query("UUID_JobInvoice = :1"; $invB.UUID).first().apply:=400
+	This:C1470._creditTestWrite($memo; $lines; $rows; $problems)
+	This:C1470._listStep("after a credit memo of 400 applied to B"; $customer; New collection:C1472("A Partially paid 400"; "B Paid 0"; "memo Applied"); 400; $arStart; $arAccount; $invA; $invB; $problems)
+
+	This:C1470.step:="void the payment"
+	$pay.reload()
+	$res:=cs:C1710.ga_receivables.me.voidPayment($pay)
+	If (Not:C34($res.success))
+		$problems.push("payment not voided: "+$res.errors.join(" "))
+	End if
+	This:C1470._listStep("after voiding the payment"; $customer; New collection:C1472("A Open 1000"; "B Paid 0"; "payment Void"); 1000; $arStart; $arAccount; $invA; $invB; $problems)
+
+	ds:C1482.cancelTransaction()
+	This:C1470.inTransaction:=False:C215
+	$r:=This:C1470._r($problems.length=0; Choose:C955($problems.length=0; "post, partial payment, credit memo and void: the rows and the A/R account moved together at each step"; $problems.join("; ")); \
+		"Send this line to Claude.")
+
+	// one step of checkReceivablesList: $expected like "A Partially paid 400", "payment Closed",
+	// "memo Applied"; $owed: what the customer owes in Received Transactions, which is also how
+	// much the A/R account moved since $arStart
+Function _listStep($when : Text; $customer : cs:C1710.CustomerEntity; $expected : Collection; $owed : Real; $arStart : Real; $arAccount : cs:C1710.GLAccountEntity; $invA : cs:C1710.JobInvoiceEntity; $invB : cs:C1710.JobInvoiceEntity; $problems : Collection)
+	var $want; $got : Text
+	var $row : cs:C1710.CustomerTransactionEntity
+	var $parts : Collection
+	var $open; $moved : Real
+	For each ($want; $expected)
+		$parts:=Split string:C1554($want; " ")
+		Case of
+			: ($parts[0]="A") || ($parts[0]="B")
+				$row:=ds:C1482.CustomerTransaction.query("sourceUUID = :1"; ($parts[0]="A") ? $invA.UUID : $invB.UUID).first()
+				$got:=($row=Null:C1517) ? "no row" : $parts[0]+" "+$row.status+" "+String:C10($row.openBalance)
+			: ($parts[0]="payment")
+				$row:=ds:C1482.CustomerTransaction.query("UUID_Customer = :1 AND kind = :2"; $customer.UUID; "Payment").first()
+				$got:=($row=Null:C1517) ? "no row" : "payment "+$row.status
+			Else
+				$row:=ds:C1482.CustomerTransaction.query("UUID_Customer = :1 AND kind = :2"; $customer.UUID; "Credit memo").first()
+				$got:=($row=Null:C1517) ? "no row" : "memo "+$row.status
+		End case
+		If ($got#$want)
+			$problems.push($when+": "+$got+" instead of "+$want)
+		End if
+	End for each
+	$open:=Round:C94(ds:C1482.CustomerTransaction.query("UUID_Customer = :1 AND isOpen = :2"; $customer.UUID; True:C214).sum("openBalance"); 2)
+	$moved:=Round:C94(cs:C1710.ga_ledger.me.accountBalance($arAccount; Current date:C33; "")-$arStart; 2)
+	If ($open#$owed) || ($moved#$owed)
+		$problems.push($when+": Received Transactions shows "+String:C10($open)+" and the A/R account moved "+String:C10($moved)+" instead of "+String:C10($owed))
+	End if
+
 Function _creditTestWrite($memo : cs:C1710.CreditMemoEntity; $lines : Collection; $rows : Collection; $problems : Collection)->$res : Object
 	var $check : Object
 	$check:=cs:C1710.ga_creditMemos.me.checkMemo($memo; $lines; $rows)

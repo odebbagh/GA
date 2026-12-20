@@ -54,7 +54,7 @@ $steps.push({method: "_import_openReceivables"; needs: ["project:openingBalances
 $steps.push({method: "_import_customerCredits"; needs: ["project:customerCredits_export.json"]; args: $auto})
 $steps.push({method: "_import_openCreditMemos"; needs: ["project:creditMemoCredits_export.json"]; args: $auto})
 $steps.push({method: "_import_assets"; needs: ["project:assets_export.json"]; args: $auto})
-$steps.push({method: "_fix_customerTransactions"; needs: []; args: $auto})
+$steps.push({method: "_fix_customerTransactions"; needs: []; args: {unattended: True; recordGap: True}})  // and the legacy A/R gap
 $steps.push({method: "_import_accountingCheck"; needs: ["project:accounting_export_manifest.json"]; args: $auto})
 
 _import_runSteps("_import_accounting"; $steps; $from; "import_accounting.txt")

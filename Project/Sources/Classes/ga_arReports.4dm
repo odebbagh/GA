@@ -113,6 +113,9 @@ Function booksCheck($items : Collection; $asOf : Date)->$check : Object
 		"books"; ($account=Null) ? 0 : cs.ga_ledger.me.accountBalance($account; $asOf; ""); \
 		"list"; Round($items.query("kind # :1"; "Payment").sum("open"); 2))
 	$check.ar.difference:=Round($check.ar.books-$check.ar.list; 2)
+	// the part of it already there at the migration (recordLegacyGap): only the rest is new
+	$check.ar.legacyGap:=This.legacyGap()
+	$check.ar.unexplained:=Round($check.ar.difference-$check.ar.legacyGap.amount; 2)
 	$account:=cs.ga_ledger.me.defaultAccount("DefaultCustomerAdvance"; "")
 	// Customer advances is a liability: its balance is positive when we hold money; the list
 	// shows that money as negative open balances
@@ -120,6 +123,40 @@ Function booksCheck($items : Collection; $asOf : Date)->$check : Object
 		"books"; ($account=Null) ? 0 : cs.ga_ledger.me.accountBalance($account; $asOf; ""); \
 		"list"; -Round($items.query("kind = :1"; "Payment").sum("open"); 2))
 	$check.advances.difference:=Round($check.advances.books-$check.advances.list; 2)
+	
+	
+	// MARK: - The legacy gap
+	
+	// The A/R account and the legacy open invoices did not agree at the migration (decision #3 of
+	// Documentation/accounting_plan.md, for the accountant). That difference is recorded once
+	// (sfw_Setting "ARLegacyGap", data {amount; at; by}), by _fix_customerTransactions after an
+	// import, so the self-check (ga_demoCheck.checkReceivablesData) and the aging report can tell
+	// it from a new difference: every document posted in the app moves the account and the list
+	// together, so the difference must stay the same.
+Function legacyGap()->$gap : Object
+	var $setting : cs.sfw_SettingEntity
+	$setting:=ds.sfw_Setting.query("ident = :1"; "ARLegacyGap").first()
+	If ($setting=Null) || ($setting.data=Null)
+		$gap:=New object("recorded"; False; "amount"; 0; "at"; ""; "by"; "")
+	Else 
+		$gap:=New object("recorded"; True; "amount"; Round(Num($setting.data.amount); 2); "at"; String($setting.data.at); "by"; String($setting.data.by))
+	End if 
+	
+	// records today's difference between the A/R account and the open items as the legacy gap
+Function recordLegacyGap()->$amount : Real
+	var $setting : cs.sfw_SettingEntity
+	var $check : Object
+	$check:=This.booksCheck(This.openItems(Current date; ""); Current date)
+	$amount:=$check.ar.difference
+	$setting:=ds.sfw_Setting.query("ident = :1"; "ARLegacyGap").first()
+	If ($setting=Null)
+		$setting:=ds.sfw_Setting.new()
+		$setting.ident:="ARLegacyGap"
+		$setting.name:="A/R gap found at the migration"
+	End if 
+	$setting.data:=New object("amount"; $amount; "at"; String(Current date)+" "+String(Current time; HH MM); "by"; String(cs.sfw_userManager.me.info.name))
+	$setting.stmpLastModif:=cs.sfw_stmp.me.now()
+	$setting.save()
 	
 	
 	// MARK: - Aging report
@@ -194,8 +231,11 @@ Function agingDocument($items : Collection; $asOf : Date; $summary : Boolean)->$
 	For each ($line; New collection($check.ar; $check.advances))
 		_wpLine($doc; $line.label+" account "+$line.glac+": "+String($line.books; This._money)+"   -   this report: "+String($line.list; This._money)+"   -   difference: "+String($line.difference; This._money); 9; False)
 	End for each 
-	If ($check.ar.difference#0)
-		_wpLine($doc; "A difference on Accounts receivable usually comes from the legacy opening balance or from entries posted by hand on that account (Journal Entries)."; 8; False)
+	If ($check.ar.legacyGap.recorded) && ($check.ar.legacyGap.amount#0)
+		_wpLine($doc; "Of the Accounts receivable difference, "+String($check.ar.legacyGap.amount; This._money)+" was already there at the migration (legacy figures, recorded "+$check.ar.legacyGap.at+"); new difference: "+String($check.ar.unexplained; This._money)+"."; 8; False)
+	End if 
+	If ($check.ar.unexplained#0)
+		_wpLine($doc; "A new difference on Accounts receivable usually comes from entries posted by hand on that account (Journal Entries)."; 8; False)
 	End if 
 	This._sameFont($doc)
 	
