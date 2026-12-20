@@ -109,8 +109,12 @@ Function _common($entry : cs.sfw_definitionEntry; $addable : Boolean)
 	$filter.setAttributeLabelForItem("name")
 	$entry.addFilter($filter)
 
+	$entry.setItemAction("Print the check..."; "Disbursement_printCheck"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canPrint")
 	$entry.setItemAction("Void the payment..."; "Disbursement_void"; "activateIf:(Form.current_item#Null) && Not(Form.sfw.checkIsInModification()) && Form.current_item.canVoid")
 	$entry.allowMultiSelectionInLB()
+	$entry.setItemListAction("Print the selected checks..."; "Disbursement_printChecks"; "scope:oneOrMoreListItemsSelected")
+	$entry.setItemListAction("Print envelopes for the selected payments..."; "Disbursement_printEnvelopes"; "scope:oneOrMoreListItemsSelected")
+	$entry.setItemListAction("Print a test check for alignment..."; "Disbursement_printTestCheck")
 	$entry.enableTransaction()
 	$entry.activateFavorite()
 
