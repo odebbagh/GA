@@ -59,22 +59,26 @@ fixes to `feature/accounting` without the QAAS test scaffolding.
 
 ## Phase 2, suppliers (bill to pay)
 
+Built on `test/qaas-pilot` (commits 5cb688c to a2a1591), **not compiled or tested yet**: the catalog
+change (tables `Bill`, `BillLine`, `Disbursement`, `DisbursementLine`, `SupplierTransaction`,
+`Supplier.UUID_PaymentTerm`) needs 4D to be restarted. ✅ below means built, waiting for that test.
+
 | Item | Source | Status |
 |---|---|---|
-| **Bills**: supplier invoices (legacy: buy-order lines with a supplier invoice number), posted Dr expense or stock / Cr A/P, due date from terms | [plan] [legacy] | ⬜ |
-| **Expense Transactions**: every supplier document with totals before tax and with tax; action "Pay bill" | [mockup] | ⬜ |
-| **Payables** (open items): open bills and supplier credits with open balance and "past due" | [mockup] [legacy] | ⬜ |
-| **Supplier credit** (supplier memo): numbered, lines with account, e.g. a discount received after payment | [mockup] [legacy] | ⬜ |
-| **Bill payment**: pick a supplier's open bills, apply its supplier credits (amount = bills − credits), Dr A/P / Cr bank; several suppliers selected → one payment each | [mockup] [legacy] | ⬜ |
-| Payment methods: check (number stored and printed, still a bill payment), credit card | [mockup] [legacy] | ⬜ |
-| **Check printing**: one check per supplier, batch printing, envelope | [mockup] [legacy] | ⬜ |
-| **Write check** for an expense without a bill (Dr expense or asset / Cr bank). Rule: a bill is never paid with a plain check; choosing a bill in a check opens the bill payment instead | [mockup] [legacy] | ⬜ |
-| Check register, void a check (legacy has no void) | [legacy] | ⬜ |
-| Early-payment discount on bills, list of discounts about to expire | [legacy] | ⬜ |
-| **Customer refunds** by check (left out of 1d) | [plan] | ⬜ |
-| **A/P aging** | [plan] [legacy] | ⬜ |
-| **1099**: yearly total paid per 1099 supplier | [legacy] | ❓ still needed? |
-| Legacy import of open bills and supplier credits, with a check line | [plan] | ⬜ |
+| **Bills**: supplier invoices (legacy: buy-order lines with a supplier invoice number), posted Dr expense or stock / Cr A/P, due date from terms. Accounting > Bills (`Bill`, `ga_bills`, `panel_bill`), filled from a buy order's lines still to bill or on their own | [plan] [legacy] | ✅ |
+| **Expense Transactions**: every supplier document with totals before tax and with tax; action "Pay bill" (`SupplierTransaction`, `ga_supplierTransactions`) | [mockup] | ✅ |
+| **Payables** (open items): open bills and supplier credits with open balance and "past due" | [mockup] [legacy] | ✅ |
+| **Supplier credit** (supplier memo): numbered, lines with account, e.g. a discount received after payment. Accounting > Supplier credits, Dr A/P / Cr Vendor credits | [mockup] [legacy] | ✅ |
+| **Bill payment**: pick a supplier's open bills, apply its supplier credits (amount = bills − credits), Dr A/P / Cr bank; several suppliers selected → one payment each. Accounting > Pay bills (`Disbursement`, `ga_payables`, `panel_disbursement`), "Pay the selected bills..." | [mockup] [legacy] | ✅ |
+| Payment methods: check (number per bank, given at the save, stored and printed, still a bill payment), credit card (Cr a Credit Card account), ACH, wire | [mockup] [legacy] | ✅ |
+| **Check printing**: one check per supplier, batch printing, envelope. Stub / check / stub on pre-printed paper as legacy, test check for alignment (`ga_checkPrinting`) | [mockup] [legacy] | ✅ |
+| **Write check** for an expense without a bill (Dr expense or asset / Cr bank). Rule: a bill is never paid with a plain check; a check line on A/P is refused and "Pay this supplier's bills instead" turns a new check into a bill payment | [mockup] [legacy] | ✅ |
+| Check register, void a check (legacy has no void): Accounting > Check register, views Checks to print / Void | [legacy] | ✅ |
+| Early-payment discount on bills (taken in Pay bills, Cr Discounts earned), list of discounts about to expire (Payables view) | [legacy] | ✅ |
+| **Customer refunds** by check (left out of 1d): Accounting > Customer refunds, gives back credit memo credit (Dr A/R) or money credit (Dr Customer advances) | [plan] | ✅ |
+| **A/P aging**: Payables > "Payables aging report..." (`ga_apReports`), with the check against the A/P account | [plan] [legacy] | ✅ |
+| **1099**: yearly total paid per 1099 supplier | [legacy] | ❓ still needed? (not built; the federal ID is not exported) |
+| Legacy import of open bills and supplier terms, with a check line (`_import_openPayables`, `_import_supplierTerms`; legacy `_export_supplierTerms`). Legacy supplier credits are always inside a bill's outstanding amount: none to import separately | [plan] | ✅ |
 
 ## Phase 3, fixed assets and inventory
 
