@@ -932,6 +932,7 @@
 		<field name="critical" uuid="440827CCA5765D4681267D848DDDFD54" type="1" never_null="true" id="18"/>
 		<field name="moreData" uuid="E4523C5432BFD949ACA300E41D10CCC6" type="21" blob_switch_size="2147483647" never_null="true" id="19"/>
 		<field name="RatingData" uuid="3A070C776BC3479B93D246C7A3753B1E" type="21" blob_switch_size="2147483647" never_null="true" id="20"/>
+		<field name="UUID_PaymentTerm" uuid="42986D632FEA41959435411BF887019F" type="10" store_as_UUID="true" never_null="true" id="21"/>
 		<primary_key field_name="UUID" field_uuid="CFBA7599E861DC4A91A0C1B26781C297"/>
 	</table>
 	<table name="PartData" uuid="68D645D2E1989F4CA36E905F914AD868" id="58">
@@ -2774,6 +2775,342 @@
 		<field name="moreData" uuid="AB92C62D93554A13B04C81AF78DFA4D4" type="21" blob_switch_size="2147483647" never_null="true" id="10"/>
 		<primary_key field_name="UUID" field_uuid="8F1E051E14D1476593305559FE8DBD6E"/>
 	</table>
+	<table name="Bill" uuid="156CB67B407740259D768074C16733CC" id="225">
+		<field name="UUID" uuid="3A83B57CA5D148FFA4790829E62D1DDC" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="kind" uuid="F416FDFD0E5E4754A237EA658714801C" type="10" limiting_length="255" never_null="true" id="2"/>
+		<field name="billNum" uuid="383847A470A5436EA42ABC24BDA05A61" type="4" never_null="true" id="3"/>
+		<field name="supplierRef" uuid="49897E6CF5474E2994C91460A5A199C2" type="10" limiting_length="255" never_null="true" id="4"/>
+		<field name="billStmp" uuid="D179444360B7453BB61EE5DE92904664" type="4" never_null="true" id="5"/>
+		<field name="dueStmp" uuid="C08047538435427B8CC62388FD4D0979" type="4" never_null="true" id="6"/>
+		<field name="discountStmp" uuid="5DFA2CC59402493F8587D649E07A75F7" type="4" never_null="true" id="7"/>
+		<field name="discountPercent" uuid="8D6C26E0780A452DB6D05487540D5686" type="6" never_null="true" id="8"/>
+		<field name="UUID_Supplier" uuid="37A25B09154A4594B1E25E31C19D4E62" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="UUID_BuyingOrder" uuid="2E1673CE31244EDD82CD1713A40F1EDE" type="10" store_as_UUID="true" never_null="true" id="10"/>
+		<field name="UUID_PaymentTerm" uuid="A8CD93F83E224F35B1D2B33C9DD7FF02" type="10" store_as_UUID="true" never_null="true" id="11"/>
+		<field name="UUID_Division" uuid="D8D541EC20EC422A94AEF117BB16FF68" type="10" store_as_UUID="true" never_null="true" id="12"/>
+		<field name="memo" uuid="3E14082B130E478EAA7ECDB6A885D55A" type="10" never_null="true" id="13"/>
+		<field name="taxTotal" uuid="D44E7BBBEFAC44FB9D90D98BCE74BACC" type="6" never_null="true" id="14"/>
+		<field name="billTotal" uuid="7A7D92C518C848009EFAC12E240D37AB" type="6" never_null="true" id="15"/>
+		<field name="status" uuid="E1EF33B2F0684E2B988FD3FBC05444FF" type="10" limiting_length="255" never_null="true" id="16"/>
+		<field name="postedStmp" uuid="DDC77182D84B4953AC998C47E79F1525" type="4" never_null="true" id="17"/>
+		<field name="UUID_PostedBy" uuid="F24527278F8C44D5858878466630E284" type="10" store_as_UUID="true" never_null="true" id="18"/>
+		<field name="postedTotal" uuid="EDC320881F234B6E89239016F0894F76" type="6" never_null="true" id="19"/>
+		<field name="isLegacy" uuid="7880A2F3199B495283A7871DFBFC5F47" type="1" never_null="true" id="20"/>
+		<field name="enteredBy" uuid="7A6865FEB759420ABDD9D33610B213C8" type="10" limiting_length="255" never_null="true" id="21"/>
+		<field name="moreData" uuid="97279CC34EA1473FB2A3082237A5EC6F" type="21" blob_switch_size="2147483647" never_null="true" id="22"/>
+		<primary_key field_name="UUID" field_uuid="3A83B57CA5D148FFA4790829E62D1DDC"/>
+	</table>
+	<table name="BillLine" uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" id="226">
+		<field name="UUID" uuid="60767C03CC11455CB69BD65BA1B98FB5" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="UUID_Bill" uuid="C4D2A9F1375D484591C8FB47BA474FF8" type="10" store_as_UUID="true" never_null="true" id="2"/>
+		<field name="lineNum" uuid="FA8D0894DB0C45D2B6CF4C2E0DF34C8E" type="4" never_null="true" id="3"/>
+		<field name="description" uuid="AA4C932DFE3C44BA9F18DF2E06CD8F5C" type="10" never_null="true" id="4"/>
+		<field name="quantity" uuid="B463B97A0EF34F98AAC3737F6176F4DC" type="6" never_null="true" id="5"/>
+		<field name="unitPrice" uuid="5DFCBE47163E4042B5CB4D9A4D9E69A9" type="6" never_null="true" id="6"/>
+		<field name="amount" uuid="58CBC20BA5174578920B8EC7DDD4DE5C" type="6" never_null="true" id="7"/>
+		<field name="tax" uuid="EE017CB0008B4E218472F19671E917A2" type="6" never_null="true" id="8"/>
+		<field name="UUID_GLAccount" uuid="041F89CC1A394BBB97BE5302929EA587" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="UUID_BuyingOrderLine" uuid="EB81D77D30F84066A4843A9A4907D480" type="10" store_as_UUID="true" never_null="true" id="10"/>
+		<field name="moreData" uuid="26B92015014044E2A03D34D65A63678D" type="21" blob_switch_size="2147483647" never_null="true" id="11"/>
+		<primary_key field_name="UUID" field_uuid="60767C03CC11455CB69BD65BA1B98FB5"/>
+	</table>
+	<table name="Disbursement" uuid="C0FC9DA58740458DA930C2E26FE2B1ED" id="227">
+		<field name="UUID" uuid="5727D28656D046F9A281CDD3F6CA565B" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="kind" uuid="5866B4F1E5424D09B88ACDAE52EEE0E7" type="10" limiting_length="255" never_null="true" id="2"/>
+		<field name="number" uuid="D1FB6003A8F540AC9A50BD54089B11A9" type="4" never_null="true" id="3"/>
+		<field name="payStmp" uuid="141654DC9D3A4A4595D3BAE77ADBADBA" type="4" never_null="true" id="4"/>
+		<field name="method" uuid="160283F281EA4B11B99683786EEB9382" type="10" limiting_length="255" never_null="true" id="5"/>
+		<field name="UUID_BankAccount" uuid="E29BED52E6E2400B935B0371A42DAB5E" type="10" store_as_UUID="true" never_null="true" id="6"/>
+		<field name="checkNumber" uuid="036005149625493491178D29EC283398" type="4" never_null="true" id="7"/>
+		<field name="payeeType" uuid="F8BCBA573C754666A0AB948C02C267C0" type="10" limiting_length="255" never_null="true" id="8"/>
+		<field name="UUID_Supplier" uuid="C3E543601CE145E1ACB2CEC1E60ADB2A" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="UUID_Customer" uuid="4CD659F7BA5940418BFE861C3F4B951E" type="10" store_as_UUID="true" never_null="true" id="10"/>
+		<field name="payeeName" uuid="B8E4B01127E64B5082AECD9881A639B6" type="10" limiting_length="255" never_null="true" id="11"/>
+		<field name="payeeAddress" uuid="E69C2D474DD3426E9AD1A18DD64D1CD4" type="10" never_null="true" id="12"/>
+		<field name="amount" uuid="530AAF75A5264F96A4AD8A52A1C32DF8" type="6" never_null="true" id="13"/>
+		<field name="memo" uuid="A294052D311542AEA7736B7CFF2EB78C" type="10" never_null="true" id="14"/>
+		<field name="status" uuid="7722CECA27D64235A92FF76FE8693F84" type="10" limiting_length="255" never_null="true" id="15"/>
+		<field name="printedStmp" uuid="C4E75143BAAE49C6A9B72C4522FE358E" type="4" never_null="true" id="16"/>
+		<field name="postedStmp" uuid="FDFE377132BC49D5AEA1C21B85BB95C3" type="4" never_null="true" id="17"/>
+		<field name="UUID_PostedBy" uuid="F313428F45CB4075BDBD1D475FD6592E" type="10" store_as_UUID="true" never_null="true" id="18"/>
+		<field name="UUID_Division" uuid="4B20E52DCE914BDC8A9979271B583782" type="10" store_as_UUID="true" never_null="true" id="19"/>
+		<field name="isLegacy" uuid="E7EA2B4424DC4C809E553995FFE311BA" type="1" never_null="true" id="20"/>
+		<field name="moreData" uuid="A9A5F2ED7AFA4630B96E1CA54D8091B4" type="21" blob_switch_size="2147483647" never_null="true" id="21"/>
+		<primary_key field_name="UUID" field_uuid="5727D28656D046F9A281CDD3F6CA565B"/>
+	</table>
+	<table name="DisbursementLine" uuid="FD8BA9D8C58C4257A812E1A1656980F7" id="228">
+		<field name="UUID" uuid="53B0A6399B8947A5B53B7CFA2894BB2B" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="UUID_Disbursement" uuid="B7605E0369E34E59B6BBCFB2555880CF" type="10" store_as_UUID="true" never_null="true" id="2"/>
+		<field name="lineNum" uuid="DC8CD11E8C1149DE9FE742CBA0F48DE6" type="4" never_null="true" id="3"/>
+		<field name="kind" uuid="BD45A63299E54C06A50652B3C23B128E" type="10" limiting_length="255" never_null="true" id="4"/>
+		<field name="UUID_Bill" uuid="7F41D7A216C244169330F3D6847F2842" type="10" store_as_UUID="true" never_null="true" id="5"/>
+		<field name="UUID_GLAccount" uuid="1CDBEEC927294635B726909F7ABA9F90" type="10" store_as_UUID="true" never_null="true" id="6"/>
+		<field name="UUID_CreditMemo" uuid="AC33BFF607DB42C8930F5C2A622207D7" type="10" store_as_UUID="true" never_null="true" id="7"/>
+		<field name="UUID_CustomerPayment" uuid="3799CD7BE3ED4F19AAF4D0F14EB1F678" type="10" store_as_UUID="true" never_null="true" id="8"/>
+		<field name="description" uuid="B2EDF291F5884B369A4D158AEEE4A167" type="10" never_null="true" id="9"/>
+		<field name="amount" uuid="ECA60DDBEC754EA987160609EA65A536" type="6" never_null="true" id="10"/>
+		<field name="discountTaken" uuid="8F33F203B5F14B62ACA478FB6313F091" type="6" never_null="true" id="11"/>
+		<field name="moreData" uuid="18B3944678194640BB1ED57FB59A0E31" type="21" blob_switch_size="2147483647" never_null="true" id="12"/>
+		<primary_key field_name="UUID" field_uuid="53B0A6399B8947A5B53B7CFA2894BB2B"/>
+	</table>
+	<table name="SupplierTransaction" uuid="ABD6B767D994415BBCF195293B217C16" id="229">
+		<field name="UUID" uuid="FF2BDE9BB8D14560B42EB553773FA9DF" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
+		<field name="kind" uuid="695D6C3267C14851AE0DA05AA4FC725A" type="10" limiting_length="255" never_null="true" id="2"/>
+		<field name="sourceUUID" uuid="FE91D15C7AF84A01A25D427544B9FC14" type="10" store_as_UUID="true" never_null="true" id="3"/>
+		<field name="number" uuid="E14C3DFDC8BD4635853F32808212DA5B" type="10" limiting_length="255" never_null="true" id="4"/>
+		<field name="reference" uuid="EB4987FA2BFB48DFA6A612CD5B1D4274" type="10" limiting_length="255" never_null="true" id="5"/>
+		<field name="docDate" uuid="50786F3D7BA94BE0B0F2E429EF550481" type="8" never_null="true" id="6"/>
+		<field name="dueDate" uuid="32ABB106C6A04789B8479C3DC3F8CBD6" type="8" never_null="true" id="7"/>
+		<field name="discountDate" uuid="326B469A20AB47999EC85587A53D1C8D" type="8" never_null="true" id="8"/>
+		<field name="UUID_Supplier" uuid="91457D6DDB4A4A30A676568BEF4EDFA2" type="10" store_as_UUID="true" never_null="true" id="9"/>
+		<field name="amountBeforeTax" uuid="ECC35FE54E714CC6A63E22C66D0BC55E" type="6" never_null="true" id="10"/>
+		<field name="amount" uuid="2D63BBE5EE7E44299F9FE2599F769051" type="6" never_null="true" id="11"/>
+		<field name="openBalance" uuid="2527F7BFFBEB4FF081B51F3F414F5016" type="6" never_null="true" id="12"/>
+		<field name="status" uuid="6215411B5A114A49AFA6EAC73743B4CA" type="10" limiting_length="255" never_null="true" id="13"/>
+		<field name="isOpen" uuid="016820FF732747E78553F5BFFB107D51" type="1" never_null="true" id="14"/>
+		<field name="moreData" uuid="29C5A7EA0BC641C7A82473D5467DB19B" type="21" blob_switch_size="2147483647" never_null="true" id="15"/>
+		<primary_key field_name="UUID" field_uuid="FF2BDE9BB8D14560B42EB553773FA9DF"/>
+	</table>
+	<relation uuid="1EE4435C0047437E9EEB352B97197BA5" name_Nto1="supplier" name_1toN="bills" state="1">
+		<related_field kind="source">
+			<field_ref uuid="37A25B09154A4594B1E25E31C19D4E62" name="UUID_Supplier">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="CFBA7599E861DC4A91A0C1B26781C297" name="UUID">
+				<table_ref uuid="A0C8CDC075BBB546914E03F7689B897E" name="Supplier"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="3C73C338A7184725AB50A3527CC7F1D8" name_Nto1="buyingOrder" name_1toN="bills" state="1">
+		<related_field kind="source">
+			<field_ref uuid="2E1673CE31244EDD82CD1713A40F1EDE" name="UUID_BuyingOrder">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="2C36FF767DF13E42905F5E16E2D31F5F" name="UUID">
+				<table_ref uuid="34498A1D7FE0BD4783FE5183EE6C5BA2" name="BuyingOrder"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="B78788997C724364A7C44A58620801FE" name_Nto1="paymentTerm" name_1toN="bills" state="1">
+		<related_field kind="source">
+			<field_ref uuid="A8CD93F83E224F35B1D2B33C9DD7FF02" name="UUID_PaymentTerm">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="F66C7758DB004299B9D67D2D555A2B69" name="UUID">
+				<table_ref uuid="01A51C12C7004A4DA0B1DBB023CD384A" name="PaymentTerm"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="8FFA3C80BF2B4AC0948A1559D81D9FA1" name_Nto1="division" name_1toN="bills" state="1">
+		<related_field kind="source">
+			<field_ref uuid="D8D541EC20EC422A94AEF117BB16FF68" name="UUID_Division">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3B46C986029743428A30E84AA5F8ADC4" name="UUID">
+				<table_ref uuid="F25CD20FCCFE2044A3D568BAFE905227" name="Division"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="4FD40F8F0F424F96AEF660E814C40CD4" name_Nto1="postedBy" name_1toN="postedBills" state="1">
+		<related_field kind="source">
+			<field_ref uuid="F24527278F8C44D5858878466630E284" name="UUID_PostedBy">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="34E9F9D48BE14DCD95127852F83BF1FB" name="UUID">
+				<table_ref uuid="2C75E07E18FC4733A8C98A0B31D40656" name="sfw_User"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="229C73B30004465DA934F717C5F706A6" name_Nto1="bill" name_1toN="lines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="C4D2A9F1375D484591C8FB47BA474FF8" name="UUID_Bill">
+				<table_ref uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" name="BillLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3A83B57CA5D148FFA4790829E62D1DDC" name="UUID">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="08D6F3AE6E62488CB3243C3B2F29E844" name_Nto1="account" name_1toN="billLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="041F89CC1A394BBB97BE5302929EA587" name="UUID_GLAccount">
+				<table_ref uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" name="BillLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="B77EAC0649E9437DAC0E4D5547790DA1" name_Nto1="buyingOrderLine" name_1toN="billLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="EB81D77D30F84066A4843A9A4907D480" name="UUID_BuyingOrderLine">
+				<table_ref uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" name="BillLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="DD082E45822D34438F391901E3773042" name="UUID">
+				<table_ref uuid="E53D02B236D68C44A666FF404D6BE05B" name="BuyingOrderLine"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="EEE293E9B71B450A999785F935F228F0" name_Nto1="bankAccount" name_1toN="disbursements" state="1">
+		<related_field kind="source">
+			<field_ref uuid="E29BED52E6E2400B935B0371A42DAB5E" name="UUID_BankAccount">
+				<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="975418AF33344F1FB36A2148CDB50D90" name_Nto1="supplier" name_1toN="disbursements" state="1">
+		<related_field kind="source">
+			<field_ref uuid="C3E543601CE145E1ACB2CEC1E60ADB2A" name="UUID_Supplier">
+				<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="CFBA7599E861DC4A91A0C1B26781C297" name="UUID">
+				<table_ref uuid="A0C8CDC075BBB546914E03F7689B897E" name="Supplier"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="BB80318DE0B5436189F92889B4EBB170" name_Nto1="customer" name_1toN="disbursements" state="1">
+		<related_field kind="source">
+			<field_ref uuid="4CD659F7BA5940418BFE861C3F4B951E" name="UUID_Customer">
+				<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="37676CD94E8B423595ED98B5C0E9CF89" name="UUID">
+				<table_ref uuid="96D1CE81460A4F75B3F4275138C8F778" name="Customer"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="7A64815684034B8D9CD4ECE17C8B4A44" name_Nto1="division" name_1toN="disbursements" state="1">
+		<related_field kind="source">
+			<field_ref uuid="4B20E52DCE914BDC8A9979271B583782" name="UUID_Division">
+				<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3B46C986029743428A30E84AA5F8ADC4" name="UUID">
+				<table_ref uuid="F25CD20FCCFE2044A3D568BAFE905227" name="Division"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="FDA702A25B6149059463ED185A239B68" name_Nto1="postedBy" name_1toN="postedDisbursements" state="1">
+		<related_field kind="source">
+			<field_ref uuid="F313428F45CB4075BDBD1D475FD6592E" name="UUID_PostedBy">
+				<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="34E9F9D48BE14DCD95127852F83BF1FB" name="UUID">
+				<table_ref uuid="2C75E07E18FC4733A8C98A0B31D40656" name="sfw_User"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="C70C76E166C142E88FBF4084A6E69A47" name_Nto1="disbursement" name_1toN="lines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="B7605E0369E34E59B6BBCFB2555880CF" name="UUID_Disbursement">
+				<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="5727D28656D046F9A281CDD3F6CA565B" name="UUID">
+				<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="1A1DF66665D44CFEB4500B629496769C" name_Nto1="bill" name_1toN="paymentLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="7F41D7A216C244169330F3D6847F2842" name="UUID_Bill">
+				<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="3A83B57CA5D148FFA4790829E62D1DDC" name="UUID">
+				<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="89B5DD97804A4A05BA2498CE00AF3D61" name_Nto1="account" name_1toN="disbursementLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="1CDBEEC927294635B726909F7ABA9F90" name="UUID_GLAccount">
+				<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="C829E425EF2C4A30808793D4F7266256" name="UUID">
+				<table_ref uuid="C0641AC7B04D4C8BA6FE5879F43C8332" name="GLAccount"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="64D5278432864144900478B881CA431D" name_Nto1="creditMemo" name_1toN="refundLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="AC33BFF607DB42C8930F5C2A622207D7" name="UUID_CreditMemo">
+				<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="23E2B2C1C1B0BC40B998AE5899B77F0F" name="UUID">
+				<table_ref uuid="742061D6375A2B43B9C36073A1C58ABA" name="CreditMemo"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="479604E075A24128BA4A2A8FF9F958BE" name_Nto1="customerPayment" name_1toN="refundLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="3799CD7BE3ED4F19AAF4D0F14EB1F678" name="UUID_CustomerPayment">
+				<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="B15BE6F20080496BA00EA020D18AF0DA" name="UUID">
+				<table_ref uuid="52187292E54B4E5D97E0D379E7B091C3" name="CustomerPayment"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="FD7E4EFEE1EA438396A2E7A90928010F" name_Nto1="supplier" name_1toN="transactions" state="1">
+		<related_field kind="source">
+			<field_ref uuid="91457D6DDB4A4A30A676568BEF4EDFA2" name="UUID_Supplier">
+				<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="CFBA7599E861DC4A91A0C1B26781C297" name="UUID">
+				<table_ref uuid="A0C8CDC075BBB546914E03F7689B897E" name="Supplier"/>
+			</field_ref>
+		</related_field>
+	</relation>
+	<relation uuid="011F1754B15F4804B331FAE21D47EFB4" name_Nto1="paymentTerm" name_1toN="suppliers" state="1">
+		<related_field kind="source">
+			<field_ref uuid="42986D632FEA41959435411BF887019F" name="UUID_PaymentTerm">
+				<table_ref uuid="A0C8CDC075BBB546914E03F7689B897E" name="Supplier"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="F66C7758DB004299B9D67D2D555A2B69" name="UUID">
+				<table_ref uuid="01A51C12C7004A4DA0B1DBB023CD384A" name="PaymentTerm"/>
+			</field_ref>
+		</related_field>
+	</relation>
 	<relation uuid="B831F5E446A04E2196ACD45E1E5BA5E7" name_Nto1="debitMemo" name_1toN="paymentLines" state="1">
 		<related_field kind="source">
 			<field_ref uuid="BC09D5A3AF614747880751E29B11F96A" name="UUID_DebitMemo">
@@ -7984,6 +8321,156 @@
 	<index kind="regular" unique_keys="true" uuid="FE6AE4CC4DC04113AD02056D19BC033F" type="1">
 		<field_ref uuid="693D97286BAC45B38F5E01D2CEADFC55" name="UUID">
 			<table_ref uuid="E14E12C853754ACDA2FF2E015AEE4E6B" name="CustomerTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="8855837362BE4F3EA482BB18A641716C" type="7">
+		<field_ref uuid="3A83B57CA5D148FFA4790829E62D1DDC" name="UUID">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="C2CE0B9FD526455C91909B6205F9DBC6" type="1">
+		<field_ref uuid="383847A470A5436EA42ABC24BDA05A61" name="billNum">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="4408AFBC0D0B4F30BA082E15393862E0" type="3">
+		<field_ref uuid="F416FDFD0E5E4754A237EA658714801C" name="kind">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="28D4E56237ED4D7D892BDE8E6D1377AC" type="1">
+		<field_ref uuid="E1EF33B2F0684E2B988FD3FBC05444FF" name="status">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="18F8FC952FC94822AE94EB7C3001B593" type="3">
+		<field_ref uuid="37A25B09154A4594B1E25E31C19D4E62" name="UUID_Supplier">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="CD8D2A3478AD4693B0CB26ABC511E904" type="1">
+		<field_ref uuid="49897E6CF5474E2994C91460A5A199C2" name="supplierRef">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="A3697EC4C27A4D22BEDCF40C493711E5" type="1">
+		<field_ref uuid="D179444360B7453BB61EE5DE92904664" name="billStmp">
+			<table_ref uuid="156CB67B407740259D768074C16733CC" name="Bill"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="6E4FB92822614DDD967C313EE28BC5D7" type="7">
+		<field_ref uuid="60767C03CC11455CB69BD65BA1B98FB5" name="UUID">
+			<table_ref uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" name="BillLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="6FBD7F3D6DFD4ECEAD5EEEFA8AF5DC49" type="3">
+		<field_ref uuid="C4D2A9F1375D484591C8FB47BA474FF8" name="UUID_Bill">
+			<table_ref uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" name="BillLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="381EFDC43CDF4B57A6A44D2975FD45B8" type="3">
+		<field_ref uuid="EB81D77D30F84066A4843A9A4907D480" name="UUID_BuyingOrderLine">
+			<table_ref uuid="8D3881FBA8F0403C83677D4FCDE5BFD5" name="BillLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="7440A3878EB5416699EE4CE6DA6AFE60" type="7">
+		<field_ref uuid="5727D28656D046F9A281CDD3F6CA565B" name="UUID">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="756A21F10EA64D4CB043F21EFAA36303" type="1">
+		<field_ref uuid="D1FB6003A8F540AC9A50BD54089B11A9" name="number">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="B573D4280FFF417283CB75A8F7CF4CC6" type="1">
+		<field_ref uuid="036005149625493491178D29EC283398" name="checkNumber">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="9F05A9A092774040876DD3AAA3769122" type="1">
+		<field_ref uuid="7722CECA27D64235A92FF76FE8693F84" name="status">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="119A32BA6632483B98A2C757D9E3B3D8" type="3">
+		<field_ref uuid="C3E543601CE145E1ACB2CEC1E60ADB2A" name="UUID_Supplier">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="2CD7F7D6A87A40E7BEF5CEC057164A0F" type="3">
+		<field_ref uuid="4CD659F7BA5940418BFE861C3F4B951E" name="UUID_Customer">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="F52AB26C34BF442894F1A06DFC37AEEB" type="3">
+		<field_ref uuid="E29BED52E6E2400B935B0371A42DAB5E" name="UUID_BankAccount">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="E036857301D243DEB1FDEEDF0D82EBCD" type="1">
+		<field_ref uuid="141654DC9D3A4A4595D3BAE77ADBADBA" name="payStmp">
+			<table_ref uuid="C0FC9DA58740458DA930C2E26FE2B1ED" name="Disbursement"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="C2F1ECF8305C41868E3F9178DCCE8D60" type="7">
+		<field_ref uuid="53B0A6399B8947A5B53B7CFA2894BB2B" name="UUID">
+			<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="FA4716B7DB2446ED943DD2C9064183A6" type="3">
+		<field_ref uuid="B7605E0369E34E59B6BBCFB2555880CF" name="UUID_Disbursement">
+			<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="F7A02C5274054D55A0566A49A35CCA1B" type="3">
+		<field_ref uuid="7F41D7A216C244169330F3D6847F2842" name="UUID_Bill">
+			<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="EB1350BFAF704299A405737B6B5D5C5C" type="3">
+		<field_ref uuid="AC33BFF607DB42C8930F5C2A622207D7" name="UUID_CreditMemo">
+			<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="8CC06A3BC26B4331B44EB1596438346C" type="3">
+		<field_ref uuid="3799CD7BE3ED4F19AAF4D0F14EB1F678" name="UUID_CustomerPayment">
+			<table_ref uuid="FD8BA9D8C58C4257A812E1A1656980F7" name="DisbursementLine"/>
+		</field_ref>
+	</index>
+	<index kind="regular" unique_keys="true" uuid="01C813335FC948D9BAA8CCDF3D76B128" type="1">
+		<field_ref uuid="FF2BDE9BB8D14560B42EB553773FA9DF" name="UUID">
+			<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="E7990514A0CC4C5186EBD541F2B3B9F5" type="1">
+		<field_ref uuid="FE91D15C7AF84A01A25D427544B9FC14" name="sourceUUID">
+			<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="5461462AAFF641DDBBF9383A279B54D6" type="3">
+		<field_ref uuid="695D6C3267C14851AE0DA05AA4FC725A" name="kind">
+			<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="95DD7BE65C384A008D52F903329E2DF6" type="1">
+		<field_ref uuid="91457D6DDB4A4A30A676568BEF4EDFA2" name="UUID_Supplier">
+			<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="1E064876E1C341C4BE0C00D5EA3C428E" type="1">
+		<field_ref uuid="016820FF732747E78553F5BFFB107D51" name="isOpen">
+			<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="F4DF3F30B22543B49589A599A727318E" type="1">
+		<field_ref uuid="50786F3D7BA94BE0B0F2E429EF550481" name="docDate">
+			<table_ref uuid="ABD6B767D994415BBCF195293B217C16" name="SupplierTransaction"/>
+		</field_ref>
+	</index>
+	<index kind="regular" uuid="EA0BF2D148E4414DACD5178923D5B307" type="3">
+		<field_ref uuid="42986D632FEA41959435411BF887019F" name="UUID_PaymentTerm">
+			<table_ref uuid="A0C8CDC075BBB546914E03F7689B897E" name="Supplier"/>
 		</field_ref>
 	</index>
 	<base_extra data_file_path=":HWMHp.4DD">
