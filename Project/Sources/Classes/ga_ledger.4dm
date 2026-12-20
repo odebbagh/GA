@@ -52,6 +52,142 @@ Function accountTypes()->$types : Collection
 		New object:C1471("name"; "Expense"; "code"; 16); \
 		New object:C1471("name"; "Other Expense"; "code"; 16))
 
+	// The TYPE DETAILS: a finer label inside each type. Two accounts of type "Fixed Asset" can be
+	// the machine itself (detail "Machinery & Equipment") or the wear already counted on it
+	// ("Accumulated Depreciation"); reports and depreciation need to tell them apart.
+	// QuickBooks' standard list, trimmed to a test lab (Documentation/accounting_type_details.md).
+	// The first detail of a type is its default. They are stored as GLDetailType records
+	// (ds.GLDetailType.ensureList) so that the chart of accounts list can filter on them.
+Function detailTypes()->$details : Collection
+	var $list : Object
+	var $type; $name : Text
+
+	$list:=New object:C1471(\
+		"Bank"; "Checking|Savings|Money Market|Cash on hand"; \
+		"Accounts Receivable"; "Accounts Receivable (A/R)|Allowance for Bad Debts"; \
+		"Other Current Asset"; "Other Current Assets|Inventory|Prepaid Expenses|Undeposited Funds|Employee Cash Advances|Loans to Others|Investments"; \
+		"Fixed Asset"; "Machinery & Equipment|Furniture & Fixtures|Vehicles|Leasehold Improvements|Buildings|Land|Software|Accumulated Depreciation|Accumulated Amortization|Other Fixed Assets"; \
+		"Other Asset"; "Other Long-term Assets|Security Deposits|Organizational Costs|Accumulated Amortization of Other Assets|Investments|Intangible Assets"; \
+		"Accounts Payable"; "Accounts Payable (A/P)"; \
+		"Credit Card"; "Credit Card"; \
+		"Other Current Liability"; "Other Current Liabilities|Accrued Liabilities|Payroll Liabilities|Sales Tax Payable|Income Tax Payable|Customer Deposits|Loan Payable"; \
+		"Long Term Liability"; "Other Long Term Liabilities|Notes Payable|Shareholder Notes Payable"; \
+		"Equity"; "Other Equity|Common Stock|Preferred Stock|Treasury Stock|Distributions|Retained Earnings|Opening Balance Equity"; \
+		"Income"; "Service/Fee Income|Sales of Product Income|Discounts/Refunds Given|Other Primary Income"; \
+		"Other Income"; "Other Miscellaneous Income|Interest Earned|Gain/Loss on Sale of Assets"; \
+		"Cost Of Goods Sold"; "Other Costs of Services - COS|Cost of Labor - COS|Supplies & Materials - COGS|Equipment Rental - COS|Shipping, Freight & Delivery - COS|Depreciation"; \
+		"Expense"; "Office/General Administrative Expenses|Payroll Expenses|Rent or Lease of Buildings|Utilities|Insurance|Repair & Maintenance|Legal & Professional Fees|Advertising/Promotional|Auto|Travel|Meals|Bank Charges|Taxes Paid|Bad Debts|Charitable Contributions|Interest Paid|Depreciation|Amortization|Other Miscellaneous Service Cost"; \
+		"Other Expense"; "Other Miscellaneous Expense|Depreciation|Amortization|Penalties & Settlements")
+
+	$details:=New collection:C1472
+	For each ($type; This:C1470.accountTypes().extract("name"))
+		For each ($name; Split string:C1554(String:C10($list[$type]); "|"; sk ignore empty strings:K86:1))
+			$details.push(New object:C1471("accountType"; $type; "name"; $name))
+		End for each
+	End for each
+
+	// the detail a new account of this type gets (the first of its list)
+Function defaultDetailName($accountType : Text)->$name : Text
+	var $detail : Object
+	$detail:=This:C1470.detailTypes().query("accountType = :1"; $accountType).first()
+	$name:=($detail=Null:C1517) ? "" : $detail.name
+
+	// The detail an existing account most likely has, from words in its name; the type's default
+	// otherwise. Used once for the accounts imported from the legacy app, which has no detail
+	// (_fix_glAccountDetails, _import_glAccounts). The first rule that matches wins.
+Function guessDetailName($accountType : Text; $description : Text)->$name : Text
+	var $rule : Object
+	var $word : Text
+
+	For each ($rule; This:C1470._detailRules().query("type = :1"; $accountType))
+		For each ($word; $rule.words)
+			If (Position:C15($word; $description)>0)
+				return $rule.detail
+			End if
+		End for each
+	End for each
+	$name:=This:C1470.defaultDetailName($accountType)
+
+	// type, words (any of them, case ignored), detail - in the order they are tried
+Function _detailRules()->$rules : Collection
+	var $raw : Collection
+	var $line : Text
+	var $parts : Collection
+
+	$raw:=New collection:C1472(\
+		"Bank|SAVING|Savings"; \
+		"Bank|CD-,CD ,INVESTMENT,MONEY MARKET|Money Market"; \
+		"Bank|PETTY|Cash on hand"; \
+		"Accounts Receivable|ALLOWANCE,BAD DEBT|Allowance for Bad Debts"; \
+		"Other Current Asset|INVENTOR,WIP|Inventory"; \
+		"Other Current Asset|PREPAID,PREPAYMENT|Prepaid Expenses"; \
+		"Other Current Asset|UNDEPOSITED|Undeposited Funds"; \
+		"Fixed Asset|ACCUM AMORT|Accumulated Amortization"; \
+		"Fixed Asset|ACCUM|Accumulated Depreciation"; \
+		"Fixed Asset|FURNITURE|Furniture & Fixtures"; \
+		"Fixed Asset|PREPAYMENT|Other Fixed Assets"; \
+		"Fixed Asset|EQUIPMENT|Machinery & Equipment"; \
+		"Fixed Asset|VEHICLE|Vehicles"; \
+		"Fixed Asset|LEASEHOLD|Leasehold Improvements"; \
+		"Fixed Asset|REAL ESTATE,BUILDING|Buildings"; \
+		"Fixed Asset|SOFTWARE|Software"; \
+		"Fixed Asset|LAND|Land"; \
+		"Other Asset|ACCUM|Accumulated Amortization of Other Assets"; \
+		"Other Asset|DEPOSIT|Security Deposits"; \
+		"Other Asset|ORGANIZATION|Organizational Costs"; \
+		"Other Asset|INVESTMENT|Investments"; \
+		"Other Current Liability|PAYROLL,401K,GARNISHMENT|Payroll Liabilities"; \
+		"Other Current Liability|SALES TAX|Sales Tax Payable"; \
+		"Other Current Liability|INCOME TAX,FRANCHISE|Income Tax Payable"; \
+		"Other Current Liability|ACCRU|Accrued Liabilities"; \
+		"Other Current Liability|CUSTOMER DEPOSIT,CUSTOMER ADVANCE|Customer Deposits"; \
+		"Other Current Liability|LOAN|Loan Payable"; \
+		"Long Term Liability|NOTES,LOAN|Notes Payable"; \
+		"Equity|COMMON|Common Stock"; \
+		"Equity|PREFERRED|Preferred Stock"; \
+		"Equity|TREASURY|Treasury Stock"; \
+		"Equity|DISTRIBUTION|Distributions"; \
+		"Equity|RETAIN|Retained Earnings"; \
+		"Income|DISCOUNT,RETURN,CREDIT MEMO|Discounts/Refunds Given"; \
+		"Other Income|INTEREST|Interest Earned"; \
+		"Other Income|GAIN,LOSS|Gain/Loss on Sale of Assets"; \
+		"Cost Of Goods Sold|DEPRECIATION|Depreciation"; \
+		"Cost Of Goods Sold|LABOR,PAYROLL,WORKMEN,MEDICAL,VACATION,BONUS,COMMISSION,401K|Cost of Labor - COS"; \
+		"Cost Of Goods Sold|EQUIPMENT RENTAL|Equipment Rental - COS"; \
+		"Cost Of Goods Sold|MATERIAL,INVENTORY,TOOL|Supplies & Materials - COGS"; \
+		"Cost Of Goods Sold|FREIGHT|Shipping, Freight & Delivery - COS"; \
+		"Expense|DEPRECIATION|Depreciation"; \
+		"Expense|AMORTIZATION|Amortization"; \
+		"Expense|SALAR,PAYROLL,401K,BONUS,VACATION,OFFICER,WORKMEN,MEDICAL|Payroll Expenses"; \
+		"Expense|RENT|Rent or Lease of Buildings"; \
+		"Expense|UTILIT,PHONE|Utilities"; \
+		"Expense|INSURANCE|Insurance"; \
+		"Expense|REPAIR,MAINTENANCE|Repair & Maintenance"; \
+		"Expense|LEGAL,ACCOUNTING,PROFESSIONAL,CONSULTING|Legal & Professional Fees"; \
+		"Expense|ADVERTIS,MARKETING|Advertising/Promotional"; \
+		"Expense|AUTO|Auto"; \
+		"Expense|TRAVEL|Travel"; \
+		"Expense|MEALS|Meals"; \
+		"Expense|BANK,CREDIT CARD FEE|Bank Charges"; \
+		"Expense|BAD DEBT|Bad Debts"; \
+		"Expense|DONATION|Charitable Contributions"; \
+		"Expense|INTEREST|Interest Paid"; \
+		"Expense|TAX|Taxes Paid"; \
+		"Other Expense|DEPRECIATION|Depreciation"; \
+		"Other Expense|AMORTIZATION|Amortization"; \
+		"Other Expense|PENALT|Penalties & Settlements")
+
+	$rules:=New collection:C1472
+	For each ($line; $raw)
+		$parts:=Split string:C1554($line; "|")
+		$rules.push(New object:C1471("type"; $parts[0]; "words"; Split string:C1554($parts[1]; ","); "detail"; $parts[2]))
+	End for each
+
+	// a text as a menu item shows it: Windows takes "&" as the mark of a shortcut letter
+	// ("Machinery & Equipment" would show "Machinery _Equipment"), "&&" shows one "&"
+Function menuText($text : Text)->$menuText : Text
+	$menuText:=Replace string:C233($text; "&"; "&&")
+
 Function typeCode($accountType : Text)->$code : Integer
 	var $type : Object
 	$type:=This:C1470.accountTypes().query("name = :1"; $accountType).first()

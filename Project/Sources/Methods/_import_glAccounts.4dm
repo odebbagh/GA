@@ -165,6 +165,9 @@ $report:="GL accounts - created: "+String:C10($created)+" | updated: "+String:C1
 $report:=$report+"\rWith a role (defaultKey): "+String:C10($accountClass.query("defaultKey # :1"; "").length)
 $report:=$report+"\rDivision linked: "+String:C10($divisionLinked)+" | division name not found: "+String:C10($divisionUnmatched)
 
+//---type details and sub-account paths, now that every parent exists (_fix_glAccountDetails)
+$report:=$report+"\r"+_fix_glAccountDetails(New object:C1471("apply"; True:C214; "unattended"; True:C214))
+
 //---back-link the buy lines and the buy orders, ON THE SERVER (_import_glAccountsLinkSrv):
 //   12,000 records no longer travel to a 4D Remote client and back, and a record the client
 //   cannot load (an impossible number, see _diag_badNumbers) no longer stops the import.

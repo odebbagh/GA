@@ -1,6 +1,6 @@
 // panel_glAccount: one account of the chart of accounts (GLAccount).
-// Page 1: what the account is (type and family, its role for the documents, division, buying
-// flags). Page 2: its register - every journal line between two dates with a running balance;
+// Page 1: what the account is (type and family, type detail, its role for the documents,
+// division, sub-account of a parent, inactive, buying flags). Page 2: its register - every journal line between two dates with a running balance;
 // a double-click opens the journal entry.
 singleton Class constructor
 	// It's a singleton class
@@ -38,8 +38,10 @@ Function formMethod()
 Function redrawAndSetVisible()
 	var $widthSubform; $heightSubform; $left; $top; $right; $bottom : Integer
 	This:C1470.drawPup_type()
+	This:C1470.drawPup_detailType()
 	This:C1470.drawPup_defaultKey()
 	This:C1470.drawPup_division()
+	This:C1470.drawPup_parent()
 
 	// Register: the ribbon down the left side (filters and totals stacked, Actions at the bottom),
 	// the list filling the rest - the layout of the Step tab of the planning panel
@@ -66,6 +68,8 @@ Function pup_type()
 	var $menu; $choice : Text
 	var $type : Object
 	var $code : Integer
+	var $detail : cs:C1710.GLDetailTypeEntity
+	var $parent : cs:C1710.GLAccountEntity
 
 	If (Not:C34(Form:C1466.sfw.checkIsInModification()))
 		return
@@ -97,8 +101,132 @@ Function pup_type()
 		End if
 		Form:C1466.current_item.accountType:=$choice
 		Form:C1466.current_item.accountTypeCode:=cs:C1710.ga_ledger.me.typeCode($choice)
+		// the detail belongs to the type: back to the new type's default
+		$detail:=ds:C1482.GLDetailType.defaultOf($choice)
+		Form:C1466.current_item.UUID_GLDetailType:=($detail=Null:C1517) ? "0"*32 : $detail.UUID
+		// a sub-account has the type of its parent: it becomes a main account
+		$parent:=Form:C1466.current_item.parentAccount
+		If ($parent#Null:C1517) && ($parent.accountType#$choice)
+			Form:C1466.current_item.subAccount:=False:C215
+			Form:C1466.current_item.parentAccountName:=""
+			cs:C1710.sfw_dialog.me.info("A sub-account has the type of its parent account ("+$parent.label+" is "+$parent.accountType+").\r\rThis account is now a main account.")
+		End if
 		This:C1470._activate_save_cancel_button()
-		This:C1470.drawPup_type()
+		This:C1470.redrawAndSetVisible()
+	End if
+
+
+	// MARK: - Type detail (a finer label inside the type, GLDetailType)
+
+Function drawPup_detailType()
+	var $name : Text
+	If (Form:C1466.current_item=Null:C1517)
+		return
+	End if
+	$name:=Form:C1466.current_item.detailTypeName
+	Form:C1466.sfw.drawButtonPup("pup_detailType"; ($name="") ? " " : $name; "sfw/image/skin/rainbow/icon/spacer-1x24.png"; ($name=""))
+
+Function pup_detailType()
+	var $menu; $choice : Text
+	var $detail : cs:C1710.GLDetailTypeEntity
+
+	If (Not:C34(Form:C1466.sfw.checkIsInModification()))
+		return
+	End if
+	If (ds:C1482.GLDetailType.getCount()=0)
+		ds:C1482.GLDetailType.ensureList()
+	End if
+	$menu:=Create menu:C408
+	APPEND MENU ITEM:C411($menu; Form:C1466.current_item.accountType; *)
+	DISABLE MENU ITEM:C150($menu; -1)
+	For each ($detail; ds:C1482.GLDetailType.ofType(Form:C1466.current_item.accountType))
+		APPEND MENU ITEM:C411($menu; "   "+cs:C1710.ga_ledger.me.menuText($detail.name); *)
+		SET MENU ITEM PARAMETER:C1004($menu; -1; $detail.UUID)
+		If ($detail.UUID=Form:C1466.current_item.UUID_GLDetailType)
+			SET MENU ITEM MARK:C208($menu; -1; Char:C90(18))
+		End if
+	End for each
+	$choice:=Dynamic pop up menu:C1006($menu)
+	RELEASE MENU:C978($menu)
+	If ($choice#"") && ($choice#Form:C1466.current_item.UUID_GLDetailType)
+		Form:C1466.current_item.UUID_GLDetailType:=$choice
+		This:C1470._activate_save_cancel_button()
+		This:C1470.drawPup_detailType()
+	End if
+
+
+	// MARK: - Sub-account (parentAccountName: the parent's number)
+
+	// the Parent button shows only when "Sub-account of" is ticked
+Function drawPup_parent()
+	var $parent : cs:C1710.GLAccountEntity
+	If (Form:C1466.current_item=Null:C1517)
+		return
+	End if
+	OBJECT SET VISIBLE:C603(*; "pup_parent"; Bool:C1537(Form:C1466.current_item.subAccount))
+	If (Form:C1466.current_item.subAccount)
+		$parent:=Form:C1466.current_item.parentAccount
+		Form:C1466.sfw.drawButtonPup("pup_parent"; ($parent=Null:C1517) ? "Choose the parent account" : $parent.label; "sfw/image/skin/rainbow/icon/spacer-1x24.png"; ($parent=Null:C1517))
+	End if
+
+	// ticking it asks for the parent at once (a sub-account without a parent is not kept)
+Function entryField_subAccount()
+	If (FORM Event:C1606.code#On Clicked:K2:4)
+		return
+	End if
+	If (Form:C1466.current_item.subAccount)
+		If (Not:C34(This:C1470._pickParent()))
+			Form:C1466.current_item.subAccount:=False:C215
+		End if
+	Else
+		Form:C1466.current_item.parentAccountName:=""
+	End if
+	This:C1470._activate_save_cancel_button()
+	This:C1470.drawPup_parent()
+
+Function pup_parent()
+	If (Not:C34(Form:C1466.sfw.checkIsInModification()))
+		return
+	End if
+	If (This:C1470._pickParent())
+		This:C1470._activate_save_cancel_button()
+		This:C1470.drawPup_parent()
+	End if
+
+	// The parent: an active account of the same type (QuickBooks' rule), not this account nor one
+	// of its own sub-accounts. True when one was chosen.
+Function _pickParent()->$picked : Boolean
+	var $menu; $choice; $myPath : Text
+	var $account : cs:C1710.GLAccountEntity
+	var $accounts : cs:C1710.GLAccountSelection
+
+	$myPath:=Form:C1466.current_item.fullAccountName
+	$accounts:=ds:C1482.GLAccount.query("removed = :1 AND accountType = :2"; False:C215; Form:C1466.current_item.accountType).orderBy("fullAccountName asc, glac asc")
+	$menu:=Create menu:C408
+	For each ($account; $accounts)
+		If ($account.UUID=Form:C1466.current_item.UUID) || ($account.glac=Form:C1466.current_item.glac)
+			continue
+		End if
+		If ($myPath#"") && (Position:C15($myPath+":"; $account.fullAccountName)=1)  // one of its own sub-accounts
+			continue
+		End if
+		APPEND MENU ITEM:C411($menu; (" "*(3*$account.subLevel))+cs:C1710.ga_ledger.me.menuText($account.label); *)
+		SET MENU ITEM PARAMETER:C1004($menu; -1; $account.glac)
+		If ($account.glac=Form:C1466.current_item.parentAccountName)
+			SET MENU ITEM MARK:C208($menu; -1; Char:C90(18))
+		End if
+	End for each
+	If (Count menu items:C405($menu)=0)
+		RELEASE MENU:C978($menu)
+		cs:C1710.sfw_dialog.me.alert("No other active account of type "+Form:C1466.current_item.accountType+" can be the parent.")
+		return False:C215
+	End if
+	$choice:=Dynamic pop up menu:C1006($menu)
+	RELEASE MENU:C978($menu)
+	If ($choice#"")
+		Form:C1466.current_item.parentAccountName:=$choice
+		Form:C1466.current_item.subAccount:=True:C214
+		$picked:=True:C214
 	End if
 
 
@@ -123,7 +251,7 @@ Function pup_defaultKey()
 	SET MENU ITEM PARAMETER:C1004($menu; -1; "--none")
 	APPEND MENU ITEM:C411($menu; "-")
 	For each ($key; cs:C1710.ga_ledger.me.defaultKeys())
-		APPEND MENU ITEM:C411($menu; $key.label; *)
+		APPEND MENU ITEM:C411($menu; cs:C1710.ga_ledger.me.menuText($key.label); *)
 		SET MENU ITEM PARAMETER:C1004($menu; -1; $key.key)
 		If ($key.key=Form:C1466.current_item.defaultKey)
 			SET MENU ITEM MARK:C208($menu; -1; Char:C90(18))

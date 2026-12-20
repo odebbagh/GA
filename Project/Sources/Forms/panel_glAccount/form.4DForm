@@ -149,9 +149,39 @@
 		},
 		{
 			"objects": {
-				"label_balance": {
+				"label_detailType": {
 					"type": "text",
 					"top": 104,
+					"left": 12,
+					"width": 120,
+					"height": 17,
+					"stroke": "#808080",
+					"text": "Type detail",
+					"textAlign": "right"
+				},
+				"pup_detailType": {
+					"type": "button",
+					"top": 101,
+					"left": 142,
+					"width": 400,
+					"height": 23,
+					"fontFamily": "System Font",
+					"fontSize": 13,
+					"focusable": false,
+					"text": " ",
+					"icon": "",
+					"popupPlacement": "linked",
+					"textPlacement": "right",
+					"style": "bevel",
+					"method": "ObjectMethods/pup_detailType.4dm",
+					"events": [
+						"onClick"
+					],
+					"textAlign": "left"
+				},
+				"label_balance": {
+					"type": "text",
+					"top": 134,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -161,7 +191,7 @@
 				},
 				"balance_value": {
 					"type": "input",
-					"top": 104,
+					"top": 134,
 					"left": 142,
 					"width": 160,
 					"height": 17,
@@ -176,7 +206,7 @@
 				},
 				"help_family": {
 					"type": "input",
-					"top": 104,
+					"top": 134,
 					"left": 320,
 					"width": 520,
 					"height": 34,
@@ -192,7 +222,7 @@
 				},
 				"label_role": {
 					"type": "text",
-					"top": 146,
+					"top": 176,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -202,7 +232,7 @@
 				},
 				"pup_defaultKey": {
 					"type": "button",
-					"top": 143,
+					"top": 173,
 					"left": 142,
 					"width": 400,
 					"height": 23,
@@ -222,7 +252,7 @@
 				},
 				"help_role": {
 					"type": "input",
-					"top": 170,
+					"top": 200,
 					"left": 142,
 					"width": 700,
 					"height": 17,
@@ -237,7 +267,7 @@
 				},
 				"label_division": {
 					"type": "text",
-					"top": 196,
+					"top": 226,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -247,7 +277,7 @@
 				},
 				"pup_division": {
 					"type": "button",
-					"top": 193,
+					"top": 223,
 					"left": 142,
 					"width": 268,
 					"height": 23,
@@ -267,37 +297,52 @@
 				},
 				"label_parent": {
 					"type": "text",
-					"top": 226,
+					"top": 256,
 					"left": 12,
 					"width": 120,
 					"height": 17,
 					"stroke": "#808080",
-					"text": "Parent account",
+					"text": "Hierarchy",
 					"textAlign": "right"
 				},
-				"entryField_parentAccountName": {
-					"type": "input",
-					"top": 226,
+				"entryField_subAccount": {
+					"type": "checkbox",
+					"text": "Sub-account of",
+					"top": 256,
 					"left": 142,
-					"width": 160,
+					"width": 120,
 					"height": 17,
-					"dataSource": "Form:C1466.current_item.parentAccountName",
-					"focusable": false,
-					"enterable": false,
-					"dragging": "none",
-					"dropping": "custom",
+					"method": "ObjectMethods/entryField_subAccount.4dm",
 					"events": [
-						"onDataChange"
+						"onClick"
 					],
-					"fill": "transparent",
-					"borderStyle": "none",
-					"dataSourceTypeHint": "text",
+					"dataSourceTypeHint": "boolean",
+					"dataSource": "Form:C1466.current_item.subAccount"
+				},
+				"pup_parent": {
+					"type": "button",
+					"top": 253,
+					"left": 270,
+					"width": 400,
+					"height": 23,
+					"fontFamily": "System Font",
+					"fontSize": 13,
+					"focusable": false,
+					"text": " ",
+					"icon": "",
+					"popupPlacement": "linked",
+					"textPlacement": "right",
+					"style": "bevel",
+					"method": "ObjectMethods/pup_parent.4dm",
+					"events": [
+						"onClick"
+					],
 					"textAlign": "left"
 				},
 				"entryField_removed": {
 					"type": "checkbox",
 					"text": "Inactive: hidden from the pickers, its history stays",
-					"top": 252,
+					"top": 282,
 					"left": 142,
 					"width": 420,
 					"height": 17,
@@ -309,7 +354,7 @@
 				},
 				"label_buying": {
 					"type": "text",
-					"top": 290,
+					"top": 320,
 					"left": 12,
 					"width": 120,
 					"height": 17,
@@ -320,7 +365,7 @@
 				"entryField_purchasable": {
 					"type": "checkbox",
 					"text": "Offered on the buy orders",
-					"top": 290,
+					"top": 320,
 					"left": 142,
 					"width": 420,
 					"height": 17,
@@ -333,7 +378,7 @@
 				"entryField_allowsInventory": {
 					"type": "checkbox",
 					"text": "A buy line on it may be inventory",
-					"top": 312,
+					"top": 342,
 					"left": 142,
 					"width": 420,
 					"height": 17,
@@ -346,7 +391,7 @@
 				"entryField_defaultAsset": {
 					"type": "checkbox",
 					"text": "A buy line on it is an asset",
-					"top": 334,
+					"top": 364,
 					"left": 142,
 					"width": 420,
 					"height": 17,
@@ -359,7 +404,7 @@
 				"entryField_allowsConsumable": {
 					"type": "checkbox",
 					"text": "A buy line on it may be a consumable",
-					"top": 356,
+					"top": 386,
 					"left": 142,
 					"width": 420,
 					"height": 17,

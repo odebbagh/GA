@@ -85,12 +85,18 @@ local Function afterSave()
 local Function isDeletable()->$isDeletable : Boolean
 	$isDeletable:=False:C215
 
+	// the panel's Form: the sfw save callbacks run in the main form, where the panel is the subform
+	// bound to Form.subForm (its lines are there); from the panel itself, Form is already it
+local Function _panelForm()->$form : Object
+	$form:=(Form:C1466.subForm#Null:C1517) ? Form:C1466.subForm : Form:C1466
+
 local Function _writePanelLines()
 	var $result : Object
-	If (Not:C34(This:C1470.isManual)) || (Form:C1466.jeLines=Null:C1517)
+	var $panel : Object:=This:C1470._panelForm()
+	If (Not:C34(This:C1470.isManual)) || ($panel.jeLines=Null:C1517)
 		return
 	End if
-	$result:=cs:C1710.ga_ledger.me.writeLines(This:C1470; Form:C1466.jeLines)
+	$result:=cs:C1710.ga_ledger.me.writeLines(This:C1470; $panel.jeLines)
 	If (Not:C34($result.success))
 		// the panel blocks Save while the lines have a problem, so this is a safety net only
 		cs:C1710.sfw_dialog.me.alert("The lines were not saved:\r"+$result.errors.join("\r"))

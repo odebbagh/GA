@@ -34,11 +34,11 @@ fixes to `feature/accounting` without the QAAS test scaffolding.
 
 | Item | Notes | Status |
 |---|---|---|
-| **Type Details** under each type (Bank → Checking / Savings, Fixed Asset → Machinery & Equipment, Accumulated Depreciation, ...) | a second level of classification, used by reports and depreciation | ⬜ |
-| **Balance** column in the list | balance from the journal on today's date | ⬜ |
-| **Inactive accounts** hidden by default, with an "Inactive accounts" view | uses the existing `removed` flag | ⬜ |
-| Sub-account checkbox with Parent account shown only when ticked | fields exist (`subAccount`, `parentAccountName`) | 🔧 |
-| Print and Export the chart of accounts | | ⬜ |
+| **Type Details** under each type (Bank → Checking / Savings, Fixed Asset → Machinery & Equipment, Accumulated Depreciation, ...) | a second level of classification, used by reports and depreciation; list and mapping of the legacy accounts in `accounting_type_details.md` (table GLDetailType, list filter, `_fix_glAccountDetails`) | ✅ |
+| **Balance** column in the list | balance from the journal on today's date | ✅ |
+| **Inactive accounts** hidden by default, with an "Inactive accounts" view | uses the existing `removed` flag | ✅ |
+| Sub-account checkbox with Parent account shown only when ticked | parent of the same type; `fullAccountName` "parent:child" puts sub-accounts under their parent, name indented | ✅ |
+| Print and Export the chart of accounts | list actions; they follow the list as shown (view, filter, search) | ✅ |
 
 ## Phase 1, customers: what is left
 

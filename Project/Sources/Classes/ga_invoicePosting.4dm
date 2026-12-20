@@ -179,6 +179,7 @@ Function _createProcessAccount($job : cs:C1710.JobEntity; $sales : cs:C1710.GLAc
 	$account.defaultKey:=""
 	$account.buyItemType:=""
 	$account.moreData:=New object:C1471("createdBy"; "ga_invoicePosting"; "createdAt"; cs:C1710.sfw_stmp.me.now(); "process"; $job.process)
+	$account.syncDerived()  // type detail, path "4001-0:Sales<n>.." (a plain save runs no callback)
 	$account.save()
 
 
