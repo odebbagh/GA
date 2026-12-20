@@ -275,6 +275,14 @@ Function _visions_definition()
 	$vision.setAllowedProfiles("admin")
 	This:C1470._push_vision($vision)
 	
+	// the supplier side of accounting (bills to checks): its own toolbar, the Accounting one is full
+	$vision:=cs:C1710.sfw_definitionVision.new("accountsPayable"; "Accounts payable")
+	$vision.setToolbarBackgroundColor("#20B2AA")
+	$vision.setFocusRingColor("navy")
+	$vision.setIcon("image/vision/accounting-24x24.png")
+	$vision.setAllowedProfiles("admin")
+	This:C1470._push_vision($vision)
+	
 	
 	
 	//Mark:-Entries defintion

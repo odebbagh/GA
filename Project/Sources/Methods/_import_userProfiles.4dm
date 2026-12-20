@@ -78,7 +78,7 @@ $profiles:=New collection:C1472(\
 // Functional roles carried over from the legacy password-system groups
 $profiles:=$profiles.concat(New collection:C1472(\
 	New object:C1471("ident"; "ac"; "name"; "Accounting"; "legacy"; "accounting"; \
-	"visions"; New collection:C1472("accounting")); \
+	"visions"; New collection:C1472("accounting"; "accountsPayable")); \
 	New object:C1471("ident"; "ic"; "name"; "Inventory Control"; "legacy"; "inventory_control"; \
 	"visions"; New collection:C1472("customerService"; "receiving")); \
 	New object:C1471("ident"; "pc"; "name"; "Production Control"; "legacy"; "pc"; \

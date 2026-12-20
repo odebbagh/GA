@@ -271,7 +271,7 @@ Function _openBill($uuid : Text)
 	var $bill : cs.BillEntity
 	$bill:=ds.Bill.get($uuid)
 	If ($bill#Null)
-		Form.sfw.openInANewWindow($bill; "accounting"; ($bill.kind="Credit") ? "supplierCredits" : "bills")
+		Form.sfw.openInANewWindow($bill; "accountsPayable"; ($bill.kind="Credit") ? "supplierCredits" : "bills")
 	End if
 
 	// the account of a check line: the selectNto1 list of the active accounts, under the cell

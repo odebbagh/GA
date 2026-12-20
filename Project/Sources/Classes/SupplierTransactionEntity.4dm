@@ -43,9 +43,9 @@ Function openSource()
 	End if
 	Case of
 		: (This.kind="Bill")
-			Form.sfw.openInANewWindow($source; "accounting"; "bills")
+			Form.sfw.openInANewWindow($source; "accountsPayable"; "bills")
 		: (This.kind="Supplier credit")
-			Form.sfw.openInANewWindow($source; "accounting"; "supplierCredits")
+			Form.sfw.openInANewWindow($source; "accountsPayable"; "supplierCredits")
 		Else
-			Form.sfw.openInANewWindow($source; "accounting"; "checkRegister")
+			Form.sfw.openInANewWindow($source; "accountsPayable"; "checkRegister")
 	End case

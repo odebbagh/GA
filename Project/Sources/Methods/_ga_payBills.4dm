@@ -112,7 +112,7 @@ If (Form.subForm#Null)
 End if
 If ($payments.length<=5)
 	For each ($item; $payments)
-		Form.sfw.openInANewWindow($item.payment; "accounting"; "payBills")
+		Form.sfw.openInANewWindow($item.payment; "accountsPayable"; "payBills")
 	End for each
 Else
 	cs.sfw_dialog.me.info(String($payments.length)+" bill payments recorded: #"+$payments.extract("payment.number").join(", #")+".\r\rThey are in Accounting > Pay bills; print the checks from Accounting > Check register.")

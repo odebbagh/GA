@@ -15,10 +15,10 @@ Class extends DataClass
 local Function entryDefinition()->$entry : cs.sfw_definitionEntry
 	var $view : cs.sfw_definitionView
 
-	$entry:=cs.sfw_definitionEntry.new("bills"; ["accounting"]; "Bills"; "Bill")
+	$entry:=cs.sfw_definitionEntry.new("bills"; ["accountsPayable"]; "Bills"; "Bill")
 	$entry.setDataclass("Bill")
 	$entry.setToolbarLabel("Bills")
-	$entry.setDisplayOrder(-140)
+	$entry.setDisplayOrder(-130)
 	$entry.setIcon("image/entry/invoice-white-50x50.png")
 	This._common($entry)
 	$entry.setLBItemsColumn("dueDate"; "Due"; "width:70"; "type:date")
@@ -43,10 +43,10 @@ local Function entryDefinition()->$entry : cs.sfw_definitionEntry
 Function creditsEntry()->$entry : cs.sfw_definitionEntry
 	var $view : cs.sfw_definitionView
 
-	$entry:=cs.sfw_definitionEntry.new("supplierCredits"; ["accounting"]; "Supplier credits"; "Supplier credit")
+	$entry:=cs.sfw_definitionEntry.new("supplierCredits"; ["accountsPayable"]; "Supplier credits"; "Supplier credit")
 	$entry.setDataclass("Bill")
 	$entry.setToolbarLabel("Supplier credits")
-	$entry.setDisplayOrder(-139)
+	$entry.setDisplayOrder(-131)
 	$entry.setIcon("image/entry/invoice-white-50x50.png")
 	This._common($entry)
 	$entry.setLBItemsColumn("stateText"; "Status"; "width:90")

@@ -15,10 +15,10 @@ Class extends DataClass
 
 local Function entryDefinition()->$entry : cs.sfw_definitionEntry
 	var $view : cs.sfw_definitionView
-	$entry:=cs.sfw_definitionEntry.new("payBills"; ["accounting"]; "Pay bills"; "Bill payment")
+	$entry:=cs.sfw_definitionEntry.new("payBills"; ["accountsPayable"]; "Pay bills"; "Bill payment")
 	$entry.setDataclass("Disbursement")
 	$entry.setToolbarLabel("Pay bills")
-	$entry.setDisplayOrder(-138)
+	$entry.setDisplayOrder(-132)
 	$entry.setIcon("image/entry/invoice-white-50x50.png")
 	This._common($entry; True)
 	$entry.setSubset("activeBillPayments")
@@ -29,10 +29,10 @@ local Function entryDefinition()->$entry : cs.sfw_definitionEntry
 
 Function writeChecksEntry()->$entry : cs.sfw_definitionEntry
 	var $view : cs.sfw_definitionView
-	$entry:=cs.sfw_definitionEntry.new("writeChecks"; ["accounting"]; "Write checks"; "Check")
+	$entry:=cs.sfw_definitionEntry.new("writeChecks"; ["accountsPayable"]; "Write checks"; "Check")
 	$entry.setDataclass("Disbursement")
 	$entry.setToolbarLabel("Write checks")
-	$entry.setDisplayOrder(-137)
+	$entry.setDisplayOrder(-133)
 	$entry.setIcon("image/entry/invoice-white-50x50.png")
 	This._common($entry; True)
 	$entry.setSubset("activeChecks")
@@ -58,10 +58,10 @@ Function refundsEntry()->$entry : cs.sfw_definitionEntry
 	// every payment, by bank and check number: where checks are printed and voided
 Function checkRegisterEntry()->$entry : cs.sfw_definitionEntry
 	var $view : cs.sfw_definitionView
-	$entry:=cs.sfw_definitionEntry.new("checkRegister"; ["accounting"]; "Check register"; "Payment")
+	$entry:=cs.sfw_definitionEntry.new("checkRegister"; ["accountsPayable"]; "Check register"; "Payment")
 	$entry.setDataclass("Disbursement")
 	$entry.setToolbarLabel("Check register")
-	$entry.setDisplayOrder(-135)
+	$entry.setDisplayOrder(-134)
 	$entry.setIcon("image/entry/financialReport-white-50x50.png")
 	This._common($entry; False)
 	$entry.setLBItemsColumn("kindText"; "Type"; "width:75")

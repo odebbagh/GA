@@ -12,7 +12,7 @@ Class extends DataClass
 
 
 local Function entryDefinition()->$entry : cs.sfw_definitionEntry
-	$entry:=cs.sfw_definitionEntry.new("expenseTransactions"; ["accounting"]; "Expense Transactions"; "Transaction")
+	$entry:=cs.sfw_definitionEntry.new("expenseTransactions"; ["accountsPayable"]; "Expense Transactions"; "Transaction")
 	$entry.setDataclass("SupplierTransaction")
 	$entry.setToolbarLabel("Expense Trans")
 	$entry.setDisplayOrder(-142)
@@ -28,7 +28,7 @@ local Function entryDefinition()->$entry : cs.sfw_definitionEntry
 	// the second entry on the same rows: what is still open
 Function payablesEntry()->$entry : cs.sfw_definitionEntry
 	var $view : cs.sfw_definitionView
-	$entry:=cs.sfw_definitionEntry.new("payables"; ["accounting"]; "Payables"; "Open item")
+	$entry:=cs.sfw_definitionEntry.new("payables"; ["accountsPayable"]; "Payables"; "Open item")
 	$entry.setDataclass("SupplierTransaction")
 	$entry.setToolbarLabel("Payables")
 	$entry.setDisplayOrder(-143)
