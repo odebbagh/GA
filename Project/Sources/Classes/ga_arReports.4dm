@@ -68,9 +68,9 @@ Function openOn($row : cs.CustomerTransactionEntity; $asOf : Date)->$open : Real
 			$items:=cs.ga_creditMemos.me.appliedToInvoice($invoice.UUID; "")
 			$open:=cs.ga_receivables.me.startingBalance($invoice)+This._debitsBy($invoice.UUID; $asOf)-$lines.sum("amountApplied")-$lines.sum("discountTaken")-This._appliedBy($items; $end)
 		: ($row.kind="Debit memo")
-			// a stand-alone memo: its total (what payments collected since is not followed yet, job 1h)
+			// a stand-alone memo: its total less what payments dated by then collected
 			$debit:=ds.DebitMemo.get($row.sourceUUID)
-			$open:=cs.ga_debitMemos.me.openAmount($debit)
+			$open:=cs.ga_debitMemos.me.openAmount($debit; $asOf)
 		: ($row.kind="Credit memo")
 			$memo:=ds.CreditMemo.get($row.sourceUUID)
 			If ($memo=Null)

@@ -39,6 +39,10 @@ local Function entryDefinition()->$entry : cs:C1710.sfw_definitionEntry
 	
 	$entry.setItemListAction("Print selection"; "_ga_printInvoicesSelection")
 	
+	// select several posted invoices (Ctrl / Shift-click) to record one payment per customer
+	$entry.allowMultiSelectionInLB()
+	$entry.setItemListAction("Receive payment for the selected invoices..."; "_ga_receiveSelectedInvoices"; "scope:oneOrMoreListItemsSelected")
+	
 	$entry.setItemAction("Print Invoice"; "_ga_printInvoice")
 	
 	// accounting (ga_invoicePosting): outside Modify, each in its own transaction

@@ -460,9 +460,57 @@
 					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
 					"textAlign": "right"
 				},
+				"label_cpCreditsUsed": {
+					"type": "text",
+					"text": "Credits used",
+					"top": 334,
+					"left": 8,
+					"width": 174,
+					"height": 16,
+					"stroke": "#404040"
+				},
+				"cp_cpCreditsUsed": {
+					"type": "input",
+					"top": 350,
+					"left": 8,
+					"width": 174,
+					"height": 17,
+					"dataSource": "Form:C1466.cpCreditsUsed",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right"
+				},
+				"label_cpDebitApplied": {
+					"type": "text",
+					"text": "Debit memos collected",
+					"top": 372,
+					"left": 8,
+					"width": 174,
+					"height": 16,
+					"stroke": "#404040"
+				},
+				"cp_cpDebitApplied": {
+					"type": "input",
+					"top": 388,
+					"left": 8,
+					"width": 174,
+					"height": 17,
+					"dataSource": "Form:C1466.cpDebitApplied",
+					"dataSourceTypeHint": "real",
+					"enterable": false,
+					"focusable": false,
+					"fill": "transparent",
+					"borderStyle": "none",
+					"numberFormat": "###,###,##0.00;-###,###,##0.00;0.00",
+					"textAlign": "right"
+				},
 				"label_unapplied": {
 					"type": "input",
-					"top": 334,
+					"top": 410,
 					"left": 8,
 					"width": 174,
 					"height": 16,
@@ -477,7 +525,7 @@
 				},
 				"cp_unapplied": {
 					"type": "input",
-					"top": 350,
+					"top": 426,
 					"left": 8,
 					"width": 174,
 					"height": 17,
@@ -493,10 +541,10 @@
 				},
 				"cp_problems": {
 					"type": "input",
-					"top": 376,
+					"top": 452,
 					"left": 8,
 					"width": 174,
-					"height": 110,
+					"height": 80,
 					"dataSource": "Form:C1466.cpProblems",
 					"dataSourceTypeHint": "text",
 					"enterable": false,
@@ -509,10 +557,10 @@
 				},
 				"cp_help": {
 					"type": "input",
-					"top": 492,
+					"top": 538,
 					"left": 8,
 					"width": 174,
-					"height": 60,
+					"height": 30,
 					"dataSource": "Form:C1466.cpHelp",
 					"dataSourceTypeHint": "text",
 					"enterable": false,
@@ -540,12 +588,31 @@
 					"textPlacement": "right",
 					"method": "ObjectMethods/bActionRows.4dm"
 				},
-				"lb_cpRows": {
-					"type": "listbox",
+				"invoices_header": {
+					"type": "rectangle",
 					"top": 91,
 					"left": 193,
 					"width": 900,
-					"height": 500,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_invoices": {
+					"type": "text",
+					"top": 95,
+					"left": 203,
+					"width": 400,
+					"height": 17,
+					"text": "Outstanding invoices",
+					"fontWeight": "bold"
+				},
+				"lb_cpRows": {
+					"type": "listbox",
+					"top": 115,
+					"left": 193,
+					"width": 900,
+					"height": 200,
 					"listboxType": "collection",
 					"focusable": true,
 					"movableRows": false,
@@ -706,6 +773,262 @@
 						}
 					],
 					"method": "ObjectMethods/lb_cpRows.4dm",
+					"events": [
+						"onClick",
+						"onDoubleClick",
+						"onDataChange"
+					]
+				},
+				"credits_header": {
+					"type": "rectangle",
+					"top": 320,
+					"left": 193,
+					"width": 900,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_credits": {
+					"type": "text",
+					"top": 324,
+					"left": 203,
+					"width": 400,
+					"height": 17,
+					"text": "Credits (credit memos and money the customer has with us)",
+					"fontWeight": "bold"
+				},
+				"lb_cpCredits": {
+					"type": "listbox",
+					"top": 344,
+					"left": 193,
+					"width": 900,
+					"height": 110,
+					"listboxType": "collection",
+					"focusable": true,
+					"movableRows": false,
+					"dataSource": "Form:C1466.cpCredits",
+					"currentItemSource": "Form:C1466.current_cpCredit",
+					"metaSource": "This:C1470.meta",
+					"scrollbarHorizontal": "hidden",
+					"horizontalLineStroke": "transparent",
+					"verticalLineStroke": "#C0C0C0",
+					"selectionMode": "single",
+					"fill": "#FFFFFF",
+					"alternateFill": "#F7F9FC",
+					"borderStyle": "system",
+					"columns": [
+						{
+							"header": {
+								"name": "Header_crDescription",
+								"text": "Credit"
+							},
+							"name": "Column_crDescription",
+							"width": 380,
+							"dataSource": "This:C1470.description",
+							"dataSourceTypeHint": "text",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_crDescription"
+							},
+							"truncateMode": "withEllipsis"
+						},
+						{
+							"header": {
+								"name": "Header_crDate",
+								"text": "Date"
+							},
+							"name": "Column_crDate",
+							"width": 90,
+							"dataSource": "This:C1470.date",
+							"dataSourceTypeHint": "date",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_crDate"
+							}
+						},
+						{
+							"header": {
+								"name": "Header_crOriginal",
+								"text": "Original",
+								"textAlign": "right"
+							},
+							"name": "Column_crOriginal",
+							"width": 110,
+							"dataSource": "This:C1470.original",
+							"dataSourceTypeHint": "real",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_crOriginal"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;"
+						},
+						{
+							"header": {
+								"name": "Header_crOpen",
+								"text": "Available",
+								"textAlign": "right"
+							},
+							"name": "Column_crOpen",
+							"width": 110,
+							"dataSource": "This:C1470.open",
+							"dataSourceTypeHint": "real",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_crOpen"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;"
+						},
+						{
+							"header": {
+								"name": "Header_crUse",
+								"text": "Use",
+								"textAlign": "right"
+							},
+							"name": "Column_crUse",
+							"width": 120,
+							"dataSource": "This:C1470.use",
+							"dataSourceTypeHint": "real",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_crUse"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;",
+							"fontWeight": "bold"
+						}
+					],
+					"method": "ObjectMethods/lb_cpCredits.4dm",
+					"events": [
+						"onClick",
+						"onDoubleClick",
+						"onDataChange"
+					]
+				},
+				"debits_header": {
+					"type": "rectangle",
+					"top": 459,
+					"left": 193,
+					"width": 900,
+					"height": 24,
+					"sizingX": "fixed",
+					"fill": "#A2C6D8",
+					"stroke": "transparent"
+				},
+				"section_debits": {
+					"type": "text",
+					"top": 463,
+					"left": 203,
+					"width": 400,
+					"height": 17,
+					"text": "Debit memos to collect",
+					"fontWeight": "bold"
+				},
+				"lb_cpDebits": {
+					"type": "listbox",
+					"top": 483,
+					"left": 193,
+					"width": 900,
+					"height": 108,
+					"listboxType": "collection",
+					"focusable": true,
+					"movableRows": false,
+					"dataSource": "Form:C1466.cpDebits",
+					"currentItemSource": "Form:C1466.current_cpDebit",
+					"metaSource": "This:C1470.meta",
+					"scrollbarHorizontal": "hidden",
+					"horizontalLineStroke": "transparent",
+					"verticalLineStroke": "#C0C0C0",
+					"selectionMode": "single",
+					"fill": "#FFFFFF",
+					"alternateFill": "#F7F9FC",
+					"borderStyle": "system",
+					"columns": [
+						{
+							"header": {
+								"name": "Header_dbDescription",
+								"text": "Debit memo"
+							},
+							"name": "Column_dbDescription",
+							"width": 380,
+							"dataSource": "This:C1470.description",
+							"dataSourceTypeHint": "text",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_dbDescription"
+							},
+							"truncateMode": "withEllipsis"
+						},
+						{
+							"header": {
+								"name": "Header_dbDate",
+								"text": "Date"
+							},
+							"name": "Column_dbDate",
+							"width": 90,
+							"dataSource": "This:C1470.date",
+							"dataSourceTypeHint": "date",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_dbDate"
+							}
+						},
+						{
+							"header": {
+								"name": "Header_dbOriginal",
+								"text": "Original",
+								"textAlign": "right"
+							},
+							"name": "Column_dbOriginal",
+							"width": 110,
+							"dataSource": "This:C1470.original",
+							"dataSourceTypeHint": "real",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_dbOriginal"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;"
+						},
+						{
+							"header": {
+								"name": "Header_dbOpen",
+								"text": "Open",
+								"textAlign": "right"
+							},
+							"name": "Column_dbOpen",
+							"width": 110,
+							"dataSource": "This:C1470.open",
+							"dataSourceTypeHint": "real",
+							"enterable": false,
+							"footer": {
+								"name": "Footer_dbOpen"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;"
+						},
+						{
+							"header": {
+								"name": "Header_dbApply",
+								"text": "Collect",
+								"textAlign": "right"
+							},
+							"name": "Column_dbApply",
+							"width": 120,
+							"dataSource": "This:C1470.apply",
+							"dataSourceTypeHint": "real",
+							"enterable": true,
+							"footer": {
+								"name": "Footer_dbApply"
+							},
+							"textAlign": "right",
+							"numberFormat": "###,###,##0.00;-###,###,##0.00;",
+							"fontWeight": "bold"
+						}
+					],
+					"method": "ObjectMethods/lb_cpDebits.4dm",
 					"events": [
 						"onClick",
 						"onDoubleClick",

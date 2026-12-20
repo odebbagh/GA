@@ -2660,6 +2660,7 @@
 		<field name="amountApplied" uuid="37FF305201954C0D87923859BC21C688" type="6" never_null="true" id="4"/>
 		<field name="discountTaken" uuid="D301316B1F6949E9BF02603D0CBED919" type="6" never_null="true" id="5"/>
 		<field name="moreData" uuid="5EA42989892B45D984B50A179ED34FB8" type="21" blob_switch_size="2147483647" never_null="true" id="6"/>
+		<field name="UUID_DebitMemo" uuid="BC09D5A3AF614747880751E29B11F96A" type="10" store_as_UUID="true" never_null="true" id="7"/>
 		<primary_key field_name="UUID" field_uuid="1798B72F3382426ABF23A32C229B729C"/>
 	</table>
 	<table name="BankDeposit" uuid="5CF8DCCBCEEC406E83C3718273287438" id="214">
@@ -2773,6 +2774,18 @@
 		<field name="moreData" uuid="AB92C62D93554A13B04C81AF78DFA4D4" type="21" blob_switch_size="2147483647" never_null="true" id="10"/>
 		<primary_key field_name="UUID" field_uuid="8F1E051E14D1476593305559FE8DBD6E"/>
 	</table>
+	<relation uuid="B831F5E446A04E2196ACD45E1E5BA5E7" name_Nto1="debitMemo" name_1toN="paymentLines" state="1">
+		<related_field kind="source">
+			<field_ref uuid="BC09D5A3AF614747880751E29B11F96A" name="UUID_DebitMemo">
+				<table_ref uuid="0B010066764641C68124E11D51FC9404" name="CustomerPaymentLine"/>
+			</field_ref>
+		</related_field>
+		<related_field kind="destination">
+			<field_ref uuid="90B02D0FFD3944E8BFCE79EF6DE9CAC5" name="UUID">
+				<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>
+			</field_ref>
+		</related_field>
+	</relation>
 	<relation uuid="04837665FCB74CFA80CAFBA7B63D9C29" name_Nto1="customer" name_1toN="debitMemos" state="1">
 		<related_field kind="source">
 			<field_ref uuid="DAE214CAFF1F4509A9040106DB206404" name="UUID_Customer">
@@ -5773,6 +5786,11 @@
 			</field_ref>
 		</related_field>
 	</relation>
+	<index kind="regular" uuid="22DB65BEC433461D83053E441E20D86D" type="3">
+		<field_ref uuid="BC09D5A3AF614747880751E29B11F96A" name="UUID_DebitMemo">
+			<table_ref uuid="0B010066764641C68124E11D51FC9404" name="CustomerPaymentLine"/>
+		</field_ref>
+	</index>
 	<index kind="regular" unique_keys="true" uuid="EDC79522810D4A69A9101F5C5F108C1C" type="7">
 		<field_ref uuid="90B02D0FFD3944E8BFCE79EF6DE9CAC5" name="UUID">
 			<table_ref uuid="B95C79CFFE964306BF753CFF99446380" name="DebitMemo"/>

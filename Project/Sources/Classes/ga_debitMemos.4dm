@@ -63,18 +63,30 @@ Function accountingDate($memo : cs:C1710.DebitMemoEntity)->$date : Date
 Function hasInvoice($memo : cs:C1710.DebitMemoEntity)->$has : Boolean
 	$has:=($memo#Null:C1517) && Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID(String:C10($memo.UUID_JobInvoice)))
 
-	// what a payment collected on a stand-alone memo. Job 1h (the Debits grid of Receive payment)
-	// fills it; until then nothing collects a debit memo.
-Function collectedAmount($memo : cs:C1710.DebitMemoEntity)->$amount : Real
-	$amount:=0
+	// what posted payments collected on a stand-alone memo (the Debits grid of Receive payment:
+	// CustomerPaymentLine.UUID_DebitMemo); $asOf: only payments dated on or before it;
+	// $excludePaymentUUID: but that payment
+Function collectedAmount($memo : cs:C1710.DebitMemoEntity; $asOf : Date; $excludePaymentUUID : Text)->$amount : Real
+	var $lines : cs:C1710.CustomerPaymentLineSelection
+	If ($memo=Null:C1517)
+		return
+	End if
+	$lines:=ds:C1482.CustomerPaymentLine.query("UUID_DebitMemo = :1 AND payment.status = :2"; $memo.UUID; "Posted")
+	If ($asOf#!00-00-00!)
+		$lines:=$lines.query("payment.paymentStmp <= :1"; cs:C1710.sfw_stmp.me.build($asOf; ?23:59:59?))
+	End if
+	If ($excludePaymentUUID#"")
+		$lines:=$lines.query("UUID_CustomerPayment # :1"; $excludePaymentUUID)
+	End if
+	$amount:=Round:C94($lines.sum("amountApplied")+$lines.sum("discountTaken"); 2)
 
 	// what is still owed on the memo itself: 0 when it is added to an invoice (the invoice carries
 	// it), else its total less what payments collected
-Function openAmount($memo : cs:C1710.DebitMemoEntity)->$open : Real
+Function openAmount($memo : cs:C1710.DebitMemoEntity; $asOf : Date; $excludePaymentUUID : Text)->$open : Real
 	If (Not:C34(This:C1470.isPosted($memo))) || This:C1470.hasInvoice($memo)
 		return
 	End if
-	$open:=Round:C94($memo.postedTotal-This:C1470.collectedAmount($memo); 2)
+	$open:=Round:C94($memo.postedTotal-This:C1470.collectedAmount($memo; $asOf; $excludePaymentUUID); 2)
 
 	// the posted debit memos added to an invoice ($excludeMemoUUID: but that one)
 Function addedToInvoice($invoiceUUID : Text; $excludeMemoUUID : Text)->$memos : cs:C1710.DebitMemoSelection
@@ -290,6 +302,8 @@ Function checkMemo($memo : cs:C1710.DebitMemoEntity; $lines : Collection)->$resu
 			$errors.push("The debit memo total is negative: a debit memo bills more. To give money back, make a credit memo.")
 		: ($totals.tax<0)
 			$errors.push("The tax billed is never negative.")
+		: ($old#Null:C1517) && (This:C1470.collectedAmount($old)>$totals.total)
+			$errors.push("Payments already collected "+String:C10(This:C1470.collectedAmount($old); "###,###,##0.00")+" of this debit memo: its total cannot be less.")
 	End case
 	If ($totals.tax>0) && ($lines.query("taxable = :1 AND amount # :2"; True:C214; 0).length=0)
 		$warnings.push("Tax is billed but no line is taxable.")

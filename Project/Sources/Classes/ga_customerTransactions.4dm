@@ -60,9 +60,10 @@ Function refreshDebitMemo($uuid : Text)
 		This.refreshInvoice($memo.UUID_JobInvoice)
 	End if 
 	
-	// the payment and the invoices it pays
+	// the payment, the invoices and debit memos it pays, the credit memos it uses
 Function refreshPayment($uuid : Text)
 	var $line : cs.CustomerPaymentLineEntity
+	var $memoUUID : Text
 	If (This._isEmpty($uuid))
 		return 
 	End if 
@@ -70,7 +71,16 @@ Function refreshPayment($uuid : Text)
 	$payment:=ds.CustomerPayment.get($uuid)
 	This._write("Payment"; $uuid; This.paymentRow($payment))
 	For each ($line; ds.CustomerPaymentLine.query("UUID_CustomerPayment = :1"; $uuid))
-		This.refreshInvoice($line.UUID_JobInvoice)
+		If (Not(This._isEmpty($line.UUID_JobInvoice)))
+			This.refreshInvoice($line.UUID_JobInvoice)
+		End if 
+		If (Not(This._isEmpty($line.UUID_DebitMemo)))
+			This.refreshDebitMemo($line.UUID_DebitMemo)
+		End if 
+	End for each 
+	// refreshMemo also rewrites the invoices the memo pays
+	For each ($memoUUID; cs.ga_creditMemos.me.paymentApplicationsOf($uuid).distinct("UUID_CreditMemo"))
+		This.refreshMemo($memoUUID)
 	End for each 
 	// the credits of a customer are used oldest first (paymentCreditLeft): its other payments
 	// with a credit may change too

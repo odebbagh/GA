@@ -103,7 +103,7 @@ local Function _writePanelRows()
 	If ($panel.cpRows=Null:C1517)
 		return
 	End if
-	$result:=cs:C1710.ga_receivables.me.writePayment(This:C1470; $panel.cpRows)
+	$result:=cs:C1710.ga_receivables.me.writePayment(This:C1470; $panel.cpRows; $panel.cpCredits; $panel.cpDebits)
 	If (Not:C34($result.success))
 		// the panel blocks Save while the payment has a problem, so this is a safety net only
 		cs:C1710.sfw_dialog.me.alert("The payment is saved but not in the books:\r"+$result.errors.join("\r")+"\r\rCancel your changes, or fix the problem and save again.")

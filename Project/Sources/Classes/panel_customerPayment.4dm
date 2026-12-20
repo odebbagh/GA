@@ -1,9 +1,15 @@
 // panel_customerPayment: one customer payment (CustomerPayment), QuickBooks "Receive Payment".
 // - Header: customer, date (calendar button), amount received, method, reference (check #),
 //   deposit to (Undeposited funds or a bank), memo.
-// - Invoices tab: the customer's open invoices (Form.cpRows), with the amount to Apply and the
-//   Discount taken on each; the ribbon shows the totals, the problems and the Actions (auto-apply
-//   oldest first, pay in full, take the early payment discount, clear).
+// - Invoices tab, three titled sections (the client's mockup):
+//   - Outstanding invoices (Form.cpRows): the customer's open invoices, with the amount to Apply
+//     and the Discount taken on each;
+//   - Credits (Form.cpCredits): its credit memos with credit left and its money credit (earlier
+//     payments not fully used), with what this payment Uses of each to pay the invoices;
+//   - Debit memos to collect (Form.cpDebits): its stand-alone debit memos still open, with what
+//     the payment Collects.
+//   The ribbon shows the totals, the problems and the Actions (auto-apply oldest first, use the
+//   credits, pay in full, take the early payment discount, collect a debit memo, clear).
 // - Saved = posted: Save stays disabled while the payment has a problem; after the save,
 //   CustomerPaymentEntity writes the lines and the journal entry (ga_receivables.writePayment).
 // - Void payments, legacy credits, payments dated in a closed period and payments already in a
@@ -20,6 +26,10 @@ Function _activate_save_cancel_button()
 Function formMethod()
 	If (Form:C1466.cpRows=Null:C1517)
 		Form:C1466.cpRows:=New collection:C1472
+		Form:C1466.cpCredits:=New collection:C1472
+		Form:C1466.cpDebits:=New collection:C1472
+		Form:C1466.cpCreditsUsed:=0
+		Form:C1466.cpDebitApplied:=0
 		Form:C1466.cpRowsAll:=False:C215
 		Form:C1466.cpOwed:=0
 		Form:C1466.cpCredit:=0
@@ -60,6 +70,8 @@ Function redrawAndSetVisible()
 	End if
 	OBJECT SET ENTERABLE:C238(*; "Column_cpApply"; $editable)
 	OBJECT SET ENTERABLE:C238(*; "Column_cpDiscount"; $editable)
+	OBJECT SET ENTERABLE:C238(*; "Column_crUse"; $editable)
+	OBJECT SET ENTERABLE:C238(*; "Column_dbApply"; $editable)
 	OBJECT SET VISIBLE:C603(*; "btnDatePickerDate"; $editable)
 	This:C1470.drawPup_customer()
 	This:C1470.drawPup_method()
@@ -70,24 +82,57 @@ Function redrawAndSetVisible()
 	OBJECT GET SUBFORM CONTAINER SIZE:C1148($widthSubform; $heightSubform)
 	OBJECT GET COORDINATES:C663(*; "rec_bkgd"; $left; $top; $right; $bottom)
 	OBJECT SET COORDINATES:C1248(*; "rec_bkgd"; $left; $top; $right; $heightSubform)
-	OBJECT GET COORDINATES:C663(*; "lb_cpRows"; $left; $top; $right; $bottom)
-	OBJECT SET COORDINATES:C1248(*; "lb_cpRows"; $left; $top; $widthSubform; $heightSubform)
+	This:C1470._layoutSections($widthSubform; $heightSubform)
 	OBJECT GET COORDINATES:C663(*; "bActionRows"; $left; $top; $right; $bottom)
 	OBJECT SET COORDINATES:C1248(*; "bActionRows"; $left; $heightSubform-5-($bottom-$top); $right; $heightSubform-5)
 	OBJECT GET COORDINATES:C663(*; "cp_help"; $left; $top; $right; $bottom)
 	OBJECT SET COORDINATES:C1248(*; "cp_help"; $left; $top; $right; $heightSubform-35)
 
 
-	// MARK: - Invoice rows
+	// the three sections share the height on the right of the ribbon: invoices half, credits and
+	// debit memos a quarter each (a section header is 24 px)
+Function _layoutSections($width : Integer; $height : Integer)
+	var $top; $free; $hInvoices; $hCredits; $hDebits : Integer
+	$top:=91
+	$free:=$height-$top-(3*24)-10
+	If ($free<150)
+		$free:=150
+	End if
+	$hInvoices:=$free\2
+	$hCredits:=($free-$hInvoices)\2
+	$hDebits:=$free-$hInvoices-$hCredits
+	$top:=This:C1470._placeSection("invoices"; "lb_cpRows"; $top; $hInvoices; $width)
+	$top:=This:C1470._placeSection("credits"; "lb_cpCredits"; $top+5; $hCredits; $width)
+	$top:=This:C1470._placeSection("debits"; "lb_cpDebits"; $top+5; $hDebits; $width)
+
+	// the band, its title and the list under it; returns the bottom of the list
+Function _placeSection($prefix : Text; $list : Text; $top : Integer; $listHeight : Integer; $width : Integer)->$bottom : Integer
+	var $left; $t; $right; $b : Integer
+	OBJECT GET COORDINATES:C663(*; $prefix+"_header"; $left; $t; $right; $b)
+	OBJECT SET COORDINATES:C1248(*; $prefix+"_header"; $left; $top; $width; $top+24)
+	OBJECT GET COORDINATES:C663(*; "section_"+$prefix; $left; $t; $right; $b)
+	OBJECT SET COORDINATES:C1248(*; "section_"+$prefix; $left; $top+4; $right; $top+21)
+	OBJECT GET COORDINATES:C663(*; $list; $left; $t; $right; $b)
+	$bottom:=$top+24+$listHeight
+	OBJECT SET COORDINATES:C1248(*; $list; $left; $top+24; $width; $bottom)
+
+
+	// MARK: - Invoice, credit and debit rows
 
 Function loadRows()
 	Form:C1466.cpRowsAll:=This:C1470._editable()
 	If (Form:C1466.current_item=Null:C1517)
 		Form:C1466.cpRows:=New collection:C1472
+		Form:C1466.cpCredits:=New collection:C1472
+		Form:C1466.cpDebits:=New collection:C1472
 	Else
 		Form:C1466.cpRows:=cs:C1710.ga_receivables.me.rowsForPayment(Form:C1466.current_item; Form:C1466.cpRowsAll)
+		Form:C1466.cpCredits:=cs:C1710.ga_receivables.me.creditRowsForPayment(Form:C1466.current_item; Form:C1466.cpRowsAll)
+		Form:C1466.cpDebits:=cs:C1710.ga_receivables.me.debitRowsForPayment(Form:C1466.current_item; Form:C1466.cpRowsAll)
 	End if
 	Form:C1466.current_cpRow:=Null:C1517
+	Form:C1466.current_cpCredit:=Null:C1517
+	Form:C1466.current_cpDebit:=Null:C1517
 	This:C1470.updateTotals()
 
 	// totals, problems, help and the Save button
@@ -114,12 +159,15 @@ Function updateTotals()
 	End if
 	Form:C1466.cpApplied:=Round:C94(Form:C1466.cpRows.sum("apply"); 2)
 	Form:C1466.cpDiscounts:=Round:C94(Form:C1466.cpRows.sum("discount"); 2)
-	Form:C1466.cpUnapplied:=Round:C94($payment.amount-Form:C1466.cpApplied; 2)
-	Form:C1466.cpUnappliedLabel:=(Form:C1466.cpUnapplied<0) ? "Customer credit used" : "Credit left (not applied)"
+	Form:C1466.cpCreditsUsed:=Round:C94(Form:C1466.cpCredits.sum("use"); 2)
+	Form:C1466.cpDebitApplied:=Round:C94(Form:C1466.cpDebits.sum("apply"); 2)
+	// what is left of the money and the credits used, once the invoices and debit memos got theirs
+	Form:C1466.cpUnapplied:=Round:C94($payment.amount+Form:C1466.cpCreditsUsed-Form:C1466.cpApplied-Form:C1466.cpDebitApplied; 2)
+	Form:C1466.cpUnappliedLabel:=(Form:C1466.cpUnapplied<0) ? "Still to pay (not covered)" : "Credit left (not applied)"
 	OBJECT SET RGB COLORS:C628(*; "cp_unapplied"; Choose:C955(Form:C1466.cpUnapplied=0; 0x00007A00; 0x00B06000); Background color none:K23:10)
 
 	If (This:C1470._editable())
-		$check:=cs:C1710.ga_receivables.me.checkPayment($payment; Form:C1466.cpRows)
+		$check:=cs:C1710.ga_receivables.me.checkPayment($payment; Form:C1466.cpRows; Form:C1466.cpCredits; Form:C1466.cpDebits)
 		Form:C1466.cpProblems:=$check.errors.copy().combine($check.warnings).join("\r")
 		$canValidate:=$check.success
 		If (Bool:C1537(Form:C1466.canValidate)#$canValidate)
@@ -129,8 +177,8 @@ Function updateTotals()
 			Form:C1466.sfw.drawButtons()
 		End if
 		Form:C1466.cpHelp:="Type the amount received, then what each invoice gets in Apply (Actions > Auto-apply oldest first fills it). "+\
-			"A discount is money the customer may keep (early payment term). What is applied to no invoice stays a credit of the customer. "+\
-			"To use a credit the customer already has, make a payment of 0 with the method \"Apply credit\"."
+			"A discount is money the customer may keep (early payment term). What is applied to nothing stays a credit of the customer. "+\
+			"Credits the customer has (credit memos, money paid before) pay invoices too: type what to Use, or Actions > Use the credits."
 	Else
 		Case of
 			: ($payment.status="Void")
@@ -162,6 +210,90 @@ Function lb_cpRows()
 			$row.discount:=Round:C94(Num:C11($row.discount); 2)
 			This:C1470._rowsChanged()
 	End case
+
+Function lb_cpCredits()
+	var $row : Object
+	$row:=Form:C1466.current_cpCredit
+	Case of
+		: ($row=Null:C1517)
+			return
+		: (FORM Event:C1606.code=On Double Clicked:K2:5) && (FORM Event:C1606.columnName="Column_crDescription")
+			This:C1470._openCredit($row)
+		: (Not:C34(This:C1470._editable()))
+			return
+		: (FORM Event:C1606.code=On Double Clicked:K2:5) && (FORM Event:C1606.columnName="Column_crUse")
+			$row.use:=This:C1470._creditNeeded($row)
+			This:C1470._rowsChanged()
+		: (FORM Event:C1606.code=On Data Change:K2:15)
+			$row.use:=Round:C94(Num:C11($row.use); 2)
+			This:C1470._rowsChanged()
+	End case
+
+Function lb_cpDebits()
+	var $row : Object
+	$row:=Form:C1466.current_cpDebit
+	Case of
+		: ($row=Null:C1517)
+			return
+		: (FORM Event:C1606.code=On Double Clicked:K2:5) && (FORM Event:C1606.columnName="Column_dbDescription")
+			This:C1470._openDebit($row)
+		: (Not:C34(This:C1470._editable()))
+			return
+		: (FORM Event:C1606.code=On Double Clicked:K2:5) && (FORM Event:C1606.columnName="Column_dbApply")
+			$row.apply:=$row.open
+			This:C1470._rowsChanged()
+		: (FORM Event:C1606.code=On Data Change:K2:15)
+			$row.apply:=Round:C94(Num:C11($row.apply); 2)
+			This:C1470._rowsChanged()
+	End case
+
+	// what a credit row can still cover: what the invoices and debit memos get, less the money
+	// received and the other credits used; a credit memo pays invoices only; at most its available
+Function _creditNeeded($row : Object)->$amount : Real
+	var $covered; $toPay; $invoicesLeft : Real
+	$covered:=Round:C94(Form:C1466.current_item.amount+Form:C1466.cpCredits.sum("use")-Num:C11($row.use); 2)
+	$toPay:=Round:C94(Form:C1466.cpRows.sum("apply")+Form:C1466.cpDebits.sum("apply"); 2)
+	$amount:=Round:C94($toPay-$covered; 2)
+	If ($row.kind="Credit memo")
+		$invoicesLeft:=Round:C94(Form:C1466.cpRows.sum("apply")-(Form:C1466.cpCredits.query("kind = :1"; "Credit memo").sum("use")-Num:C11($row.use)); 2)
+		If ($invoicesLeft<$amount)
+			$amount:=$invoicesLeft
+		End if
+	End if
+	If ($amount>$row.open)
+		$amount:=$row.open
+	End if
+	If ($amount<0)
+		$amount:=0
+	End if
+
+	// Use the credits: what the money received does not cover is paid by the credits, credit
+	// memos first (oldest first), then the money credit
+Function _useCredits()
+	var $row : Object
+	For each ($row; Form:C1466.cpCredits)
+		$row.use:=0
+	End for each
+	For each ($row; Form:C1466.cpCredits.query("kind = :1"; "Credit memo").combine(Form:C1466.cpCredits.query("kind = :1"; "Money credit")))
+		$row.use:=This:C1470._creditNeeded($row)
+	End for each
+
+Function _openCredit($row : Object)
+	var $memo : cs:C1710.CreditMemoEntity
+	If ($row.kind#"Credit memo")
+		return
+	End if
+	$memo:=ds:C1482.CreditMemo.get($row.sourceUUID)
+	If ($memo#Null:C1517)
+		Form:C1466.sfw.openInANewWindow($memo; "accounting"; "creditMemos")
+	End if
+
+Function _openDebit($row : Object)
+	var $memo : cs:C1710.DebitMemoEntity
+	$memo:=ds:C1482.DebitMemo.get($row.UUID_DebitMemo)
+	If ($memo#Null:C1517)
+		Form:C1466.sfw.openInANewWindow($memo; "accounting"; "debitMemos")
+	End if
 
 Function bActionRows()
 	var $menu; $choice : Text
@@ -202,9 +334,39 @@ Function bActionRows()
 		DISABLE MENU ITEM:C150($menu; -1)
 	End if
 	APPEND MENU ITEM:C411($menu; "-")
+	APPEND MENU ITEM:C411($menu; "Use the credits for what the money does not cover"; *)
+	SET MENU ITEM PARAMETER:C1004($menu; -1; "--useCredits")
+	If (Not:C34($editable)) || (Form:C1466.cpCredits.length=0)
+		DISABLE MENU ITEM:C150($menu; -1)
+	End if
+	APPEND MENU ITEM:C411($menu; "Clear the credits"; *)
+	SET MENU ITEM PARAMETER:C1004($menu; -1; "--clearCredits")
+	If (Not:C34($editable)) || (Form:C1466.cpCredits.length=0)
+		DISABLE MENU ITEM:C150($menu; -1)
+	End if
+	APPEND MENU ITEM:C411($menu; "Collect this debit memo in full"; *)
+	SET MENU ITEM PARAMETER:C1004($menu; -1; "--collect")
+	If (Not:C34($editable)) || (Form:C1466.current_cpDebit=Null:C1517)
+		DISABLE MENU ITEM:C150($menu; -1)
+	End if
+	APPEND MENU ITEM:C411($menu; "-")
 	APPEND MENU ITEM:C411($menu; "Open the invoice"; *)
 	SET MENU ITEM PARAMETER:C1004($menu; -1; "--open")
 	If ($row=Null:C1517)
+		DISABLE MENU ITEM:C150($menu; -1)
+	End if
+	APPEND MENU ITEM:C411($menu; "Open the credit memo"; *)
+	SET MENU ITEM PARAMETER:C1004($menu; -1; "--openCredit")
+	If (Form:C1466.current_cpCredit=Null:C1517)
+		DISABLE MENU ITEM:C150($menu; -1)
+	Else
+		If (Form:C1466.current_cpCredit.kind#"Credit memo")
+			DISABLE MENU ITEM:C150($menu; -1)
+		End if
+	End if
+	APPEND MENU ITEM:C411($menu; "Open the debit memo"; *)
+	SET MENU ITEM PARAMETER:C1004($menu; -1; "--openDebit")
+	If (Form:C1466.current_cpDebit=Null:C1517)
 		DISABLE MENU ITEM:C150($menu; -1)
 	End if
 	$choice:=Dynamic pop up menu:C1006($menu)
@@ -232,9 +394,30 @@ Function bActionRows()
 				$row.apply:=0
 				$row.discount:=0
 			End for each
+			For each ($row; Form:C1466.cpCredits)
+				$row.use:=0
+			End for each
+			For each ($row; Form:C1466.cpDebits)
+				$row.apply:=0
+			End for each
+			This:C1470._rowsChanged()
+		: ($choice="--useCredits")
+			This:C1470._useCredits()
+			This:C1470._rowsChanged()
+		: ($choice="--clearCredits")
+			For each ($row; Form:C1466.cpCredits)
+				$row.use:=0
+			End for each
+			This:C1470._rowsChanged()
+		: ($choice="--collect")
+			Form:C1466.current_cpDebit.apply:=Form:C1466.current_cpDebit.open
 			This:C1470._rowsChanged()
 		: ($choice="--open")
 			This:C1470._openInvoice($row)
+		: ($choice="--openCredit")
+			This:C1470._openCredit(Form:C1466.current_cpCredit)
+		: ($choice="--openDebit")
+			This:C1470._openDebit(Form:C1466.current_cpDebit)
 	End case
 
 	// what is open, less the discount on the row
@@ -253,6 +436,8 @@ Function _openInvoice($row : Object)
 
 Function _rowsChanged()
 	Form:C1466.cpRows:=Form:C1466.cpRows
+	Form:C1466.cpCredits:=Form:C1466.cpCredits
+	Form:C1466.cpDebits:=Form:C1466.cpDebits
 	This:C1470._activate_save_cancel_button()
 	This:C1470.updateTotals()
 
@@ -336,6 +521,9 @@ Function pup_method()
 	End if
 	$menu:=Create menu:C408
 	For each ($method; ds:C1482.CustomerPayment.methods())
+		If ($method.method="Credit") && (Form:C1466.current_item.method#"Credit")
+			continue  // replaced by the Credits section: a payment of 0 that uses credits
+		End if
 		APPEND MENU ITEM:C411($menu; $method.label; *)
 		SET MENU ITEM PARAMETER:C1004($menu; -1; $method.method)
 		If ($method.method=Form:C1466.current_item.method)

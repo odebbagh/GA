@@ -32,6 +32,9 @@
 //   line  {UUID; kind ("work", "misc", "freight"); description; quantity; unitPrice; amount;
 //          taxable; UUID_GLAccount; source}
 //   apply {UUID_JobInvoice; invoiceNumber; invoiceDate; dueDate; jobNumber; billed; open; apply}
+// A memo can also be used inside a payment (the Credits grid of Receive payment, job 1h): those
+// applications are CMItem rows with moreData.paymentUUID; the payment writes and removes them
+// (ga_receivables.writePayment / voidPayment), the memo panel leaves them as they are.
 singleton Class constructor
 	This:C1470._noUUID:="0"*32
 	This:C1470.money:="###,###,##0.00"
@@ -88,6 +91,24 @@ Function applicationsOf($memoUUID : Text)->$items : cs:C1710.CMItemSelection
 	$all:=ds:C1482.CMItem.query("UUID_CreditMemo = :1"; $memoUUID)
 	$items:=$all.minus($all.query("UUID_JobInvoice = :1 OR UUID_JobInvoice = null"; This:C1470._noUUID))
 
+	// the applications made from the memo itself (not by a payment's Credits grid)
+Function ownApplicationsOf($memoUUID : Text)->$items : cs:C1710.CMItemSelection
+	$items:=This:C1470.applicationsOf($memoUUID)
+	$items:=$items.minus(This:C1470._byPayment($items))
+
+	// the applications a payment made with credit memos ($paymentUUID)
+Function paymentApplicationsOf($paymentUUID : Text)->$items : cs:C1710.CMItemSelection
+	$items:=ds:C1482.CMItem.query("moreData.paymentUUID = :1"; $paymentUUID)
+
+	// what payments applied of the memo ($excludePaymentUUID: but that payment)
+Function appliedByPayments($memoUUID : Text; $excludePaymentUUID : Text)->$amount : Real
+	var $items : cs:C1710.CMItemSelection
+	$items:=This:C1470._byPayment(This:C1470.applicationsOf($memoUUID))
+	If ($excludePaymentUUID#"")
+		$items:=$items.minus(This:C1470.paymentApplicationsOf($excludePaymentUUID))
+	End if
+	$amount:=Round:C94($items.sum("amount"); 2)
+
 	// what is applied to invoices
 Function appliedAmount($memo : cs:C1710.CreditMemoEntity)->$amount : Real
 	If ($memo=Null:C1517) || ($memo.status="Void")
@@ -99,11 +120,15 @@ Function appliedAmount($memo : cs:C1710.CreditMemoEntity)->$amount : Real
 Function creditLeft($memo : cs:C1710.CreditMemoEntity)->$left : Real
 	$left:=Round:C94(This:C1470.startingCredit($memo)-This:C1470.appliedAmount($memo); 2)
 
-	// the applications of posted (or legacy) memos to one invoice ($excludeMemoUUID: but that memo)
-Function appliedToInvoice($invoiceUUID : Text; $excludeMemoUUID : Text)->$items : cs:C1710.CMItemSelection
+	// the applications of posted (or legacy) memos to one invoice ($excludeMemoUUID: but the
+	// memo's own ones; $excludePaymentUUID: but the ones that payment made)
+Function appliedToInvoice($invoiceUUID : Text; $excludeMemoUUID : Text; $excludePaymentUUID : Text)->$items : cs:C1710.CMItemSelection
 	$items:=ds:C1482.CMItem.query("UUID_JobInvoice = :1 AND creditMemo.status = :2"; $invoiceUUID; "Posted")
 	If ($excludeMemoUUID#"")
-		$items:=$items.query("UUID_CreditMemo # :1"; $excludeMemoUUID)
+		$items:=$items.minus(This:C1470.ownApplicationsOf($excludeMemoUUID))
+	End if
+	If ($excludePaymentUUID#"")
+		$items:=$items.minus(This:C1470.paymentApplicationsOf($excludePaymentUUID))
 	End if
 
 	// the credit memo credit a customer has, not used yet ($excludeMemoUUID: but that memo)
@@ -285,7 +310,7 @@ Function rowsToApply($memo : cs:C1710.CreditMemoEntity; $all : Boolean)->$rows :
 	$memoUUID:=String:C10($memo.UUID)
 	$mine:=New object:C1471
 	If (Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID($memoUUID)))
-		For each ($item; This:C1470.applicationsOf($memoUUID))
+		For each ($item; This:C1470.ownApplicationsOf($memoUUID))
 			$mine[$item.UUID_JobInvoice]:=Num:C11($mine[$item.UUID_JobInvoice])+$item.amount
 		End for each
 	End if
@@ -414,9 +439,13 @@ Function checkMemo($memo : cs:C1710.CreditMemoEntity; $lines : Collection; $rows
 		End case
 		$applied:=$applied+$row.apply
 	End for each
+	// what payments already used of the memo (Credits grid) counts too
+	If (Not:C34(cs:C1710.sfw_string.me.isAnEmptyUUID(String:C10($memo.UUID))))
+		$applied:=$applied+This:C1470.appliedByPayments($memo.UUID; "")
+	End if
 	$applied:=Round:C94($applied; 2)
 	If ($applied>$totals.total)
-		$errors.push("The invoices get "+String:C10($applied; This:C1470.money)+" but the credit memo is "+String:C10($totals.total; This:C1470.money)+".")
+		$errors.push("The invoices get "+String:C10($applied; This:C1470.money)+" (payments included) but the credit memo is "+String:C10($totals.total; This:C1470.money)+".")
 	End if
 	If ($applied<$totals.total) && ($totals.total>0)
 		$warnings.push(String:C10($totals.total-$applied; This:C1470.money)+" is applied to no invoice: it stays a credit of the customer.")
@@ -565,6 +594,7 @@ Function checkApplications($memo : cs:C1710.CreditMemoEntity; $rows : Collection
 		End case
 		$applied:=$applied+$row.apply
 	End for each
+	$applied:=$applied+This:C1470.appliedByPayments($memo.UUID; "")
 	If (Round:C94($applied; 2)>This:C1470.startingCredit($memo))
 		$errors.push("The invoices get "+String:C10($applied; This:C1470.money)+" but the credit memo gives "+String:C10(This:C1470.startingCredit($memo); This:C1470.money)+".")
 	End if
@@ -633,10 +663,26 @@ Function checkVoid($memo : cs:C1710.CreditMemoEntity)->$errors : Collection
 			$errors.push("The credit memo is not saved.")
 		: (Not:C34(cs:C1710.ga_ledger.me.isOpen($memo.creditMemoDate)))
 			$errors.push("The credit memo is dated "+String:C10($memo.creditMemoDate)+", in a closed period (books closed up to "+String:C10(cs:C1710.ga_ledger.me.closingDate())+").")
+		: (This:C1470.appliedByPayments($memo.UUID; "")>0)
+			$errors.push("Payments used this credit memo (Receive payment, Credits): void "+This:C1470._paymentsUsing($memo.UUID)+" first.")
 	End case
 
 
 	// MARK: - Private
+
+	// "payment #12, #15": the posted payments that used the memo
+Function _paymentsUsing($memoUUID : Text)->$text : Text
+	var $item : cs:C1710.CMItemEntity
+	var $payment : cs:C1710.CustomerPaymentEntity
+	var $numbers : Collection
+	$numbers:=New collection:C1472
+	For each ($item; This:C1470._byPayment(This:C1470.applicationsOf($memoUUID)))
+		$payment:=ds:C1482.CustomerPayment.get(String:C10($item.moreData.paymentUUID))
+		If ($payment#Null:C1517) && ($numbers.indexOf("#"+String:C10($payment.number))<0)
+			$numbers.push("#"+String:C10($payment.number))
+		End if
+	End for each
+	$text:="payment"+(($numbers.length>1) ? "s " : " ")+$numbers.join(", ")
 
 	// what the invoice billed (posted total, or the legacy total)
 Function _billed($invoice : cs:C1710.JobInvoiceEntity)->$amount : Real
@@ -674,7 +720,7 @@ Function _writeApplications($memo : cs:C1710.CreditMemoEntity; $rows : Collectio
 	var $invoiceUUID : Text
 
 	$out:=$result
-	$existing:=This:C1470.applicationsOf($memo.UUID)
+	$existing:=This:C1470.ownApplicationsOf($memo.UUID)  // what payments applied stays
 	$old:=New object:C1471
 	For each ($item; $existing)
 		$old[$item.UUID_JobInvoice]:=$item.appliedStmp
@@ -798,6 +844,16 @@ Function _spec($memo : cs:C1710.CreditMemoEntity)->$spec : Object
 	End for each
 	$spec:=New object:C1471("type"; "CreditMemo"; "sourceDataclass"; "CreditMemo"; "sourceUUID"; $memo.UUID; \
 		"date"; This:C1470.accountingDate($memo); "memo"; $text+(($memo.reason="") ? "" : " - "+$memo.reason); "divisionUUID"; $division; "lines"; $lines)
+
+	// the items of $items made by a payment (moreData.paymentUUID)
+Function _byPayment($items : cs:C1710.CMItemSelection)->$made : cs:C1710.CMItemSelection
+	var $item : cs:C1710.CMItemEntity
+	$made:=$items.newSelection()
+	For each ($item; $items)
+		If ($item.moreData#Null:C1517) && (String:C10($item.moreData.paymentUUID)#"")
+			$made.add($item)
+		End if
+	End for each
 
 Function _uuidOr($value : Variant)->$uuid : Text
 	$uuid:=String:C10($value)
