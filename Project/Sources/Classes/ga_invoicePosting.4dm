@@ -519,4 +519,8 @@ Function _save($entity : 4D:C1709.Entity; $result : Object)->$out : Object
 	If (Not:C34($save.success))
 		$out.success:=False:C215
 		$out.errors.push(String:C10($entity.getDataClass().getInfo().name)+" could not be saved: "+String:C10($save.statusText))
+	Else
+		If ($entity.getDataClass().getInfo().name="JobInvoice")
+			cs:C1710.ga_customerTransactions.me.refreshInvoice($entity.UUID)  // its row in Sales / Received Transactions
+		End if
 	End if

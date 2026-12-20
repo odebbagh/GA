@@ -1,0 +1,214 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"windowSizingX": "fixed",
+	"windowSizingY": "fixed",
+	"windowMinWidth": 0,
+	"windowMinHeight": 0,
+	"windowMaxWidth": 32767,
+	"windowMaxHeight": 32767,
+	"rightMargin": 16,
+	"bottomMargin": 14,
+	"events": [
+		"onLoad",
+		"onClick"
+	],
+	"windowTitle": "A/R report",
+	"destination": "detailScreen",
+	"pages": [
+		{
+			"objects": {}
+		},
+		{
+			"objects": {
+				"title": {
+					"type": "text",
+					"top": 14,
+					"left": 16,
+					"width": 420,
+					"height": 20,
+					"text": "A/R report",
+					"fontWeight": "bold",
+					"fontSize": 14
+				},
+				"note": {
+					"type": "text",
+					"top": 38,
+					"left": 16,
+					"width": 420,
+					"height": 32,
+					"text": " ",
+					"stroke": "#606060",
+					"fontSize": 11
+				},
+				"label_asOf": {
+					"type": "text",
+					"top": 84,
+					"left": 16,
+					"width": 90,
+					"height": 17,
+					"text": "As of"
+				},
+				"pup_asOf": {
+					"type": "button",
+					"top": 80,
+					"left": 110,
+					"width": 150,
+					"height": 24,
+					"text": " ",
+					"style": "bevel",
+					"focusable": false,
+					"method": "ObjectMethods/pup_asOf.4dm",
+					"events": [
+						"onClick"
+					],
+					"textAlign": "left"
+				},
+				"label_customer": {
+					"type": "text",
+					"top": 118,
+					"left": 16,
+					"width": 90,
+					"height": 17,
+					"text": "Customer"
+				},
+				"pup_customer": {
+					"type": "button",
+					"top": 114,
+					"left": 110,
+					"width": 326,
+					"height": 24,
+					"text": " ",
+					"style": "bevel",
+					"focusable": false,
+					"popupPlacement": "linked",
+					"method": "ObjectMethods/pup_customer.4dm",
+					"events": [
+						"onClick"
+					],
+					"textAlign": "left"
+				},
+				"rItemized": {
+					"type": "radio",
+					"top": 118,
+					"left": 110,
+					"width": 150,
+					"height": 20,
+					"text": "Itemized",
+					"radioGroup": "agingMode",
+					"dataSource": "Form.itemized",
+					"dataSourceTypeHint": "boolean",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"rSummary": {
+					"type": "radio",
+					"top": 118,
+					"left": 270,
+					"width": 166,
+					"height": 20,
+					"text": "Summary by customer",
+					"radioGroup": "agingMode",
+					"dataSource": "Form.summary",
+					"dataSourceTypeHint": "boolean",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"chkInvoices": {
+					"type": "checkbox",
+					"top": 150,
+					"left": 110,
+					"width": 326,
+					"height": 20,
+					"text": "Attach the open invoices to the e-mail",
+					"dataSource": "Form.withInvoices",
+					"dataSourceTypeHint": "boolean",
+					"focusable": false,
+					"events": [
+						"onClick"
+					]
+				},
+				"bCancel": {
+					"type": "button",
+					"top": 190,
+					"left": 16,
+					"width": 90,
+					"height": 28,
+					"text": "Cancel",
+					"focusable": false,
+					"method": "ObjectMethods/bCancel.4dm",
+					"events": [
+						"onClick"
+					]
+				},
+				"bExcel": {
+					"type": "button",
+					"top": 190,
+					"left": 156,
+					"width": 90,
+					"height": 28,
+					"text": "Excel",
+					"focusable": false,
+					"method": "ObjectMethods/bExcel.4dm",
+					"events": [
+						"onClick"
+					]
+				},
+				"bPdf": {
+					"type": "button",
+					"top": 190,
+					"left": 156,
+					"width": 90,
+					"height": 28,
+					"text": "PDF",
+					"focusable": false,
+					"method": "ObjectMethods/bPdf.4dm",
+					"events": [
+						"onClick"
+					]
+				},
+				"bEmail": {
+					"type": "button",
+					"top": 190,
+					"left": 252,
+					"width": 90,
+					"height": 28,
+					"text": "E-mail...",
+					"focusable": false,
+					"method": "ObjectMethods/bEmail.4dm",
+					"events": [
+						"onClick"
+					]
+				},
+				"bPrint": {
+					"type": "button",
+					"top": 190,
+					"left": 348,
+					"width": 90,
+					"height": 28,
+					"text": "Print...",
+					"focusable": false,
+					"method": "ObjectMethods/bPrint.4dm",
+					"events": [
+						"onClick"
+					]
+				}
+			}
+		}
+	],
+	"geometryStamp": 1,
+	"method": "method.4dm",
+	"editor": {
+		"activeView": "View 1",
+		"defaultView": "View 1",
+		"views": {
+			"View 1": {}
+		}
+	}
+}

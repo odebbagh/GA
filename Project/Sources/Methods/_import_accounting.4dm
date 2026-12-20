@@ -27,6 +27,8 @@
 //   _import_openCreditMemos   credit memo credits not applied yet (orphan CM
 //                             receivables), as legacy credit memos - no entry    Phase 1d
 //   _import_assets            fixed assets with their legacy depreciation        Phase 3
+//   _fix_customerTransactions the rows of Sales / Received Transactions, from the
+//                             invoices, credit memos and payments just imported  Phase 1e
 //   _import_accountingCheck   the comparison with legacy's control totals
 // STILL TO COME, with their phase (the legacy files already hold their data):
 //   _import_openPayables      the legacy bills still to pay (openingBalances_export.json,
@@ -52,6 +54,7 @@ $steps.push({method: "_import_openReceivables"; needs: ["project:openingBalances
 $steps.push({method: "_import_customerCredits"; needs: ["project:customerCredits_export.json"]; args: $auto})
 $steps.push({method: "_import_openCreditMemos"; needs: ["project:creditMemoCredits_export.json"]; args: $auto})
 $steps.push({method: "_import_assets"; needs: ["project:assets_export.json"]; args: $auto})
+$steps.push({method: "_fix_customerTransactions"; needs: []; args: $auto})
 $steps.push({method: "_import_accountingCheck"; needs: ["project:accounting_export_manifest.json"]; args: $auto})
 
 _import_runSteps("_import_accounting"; $steps; $from; "import_accounting.txt")

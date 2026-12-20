@@ -1,6 +1,6 @@
 {
 	"tables": {
-		"BankDeposit": {
+		"BankTransfer": {
 			"color": {
 				"red": 255,
 				"green": 255,
@@ -8,7 +8,7 @@
 				"alpha": 0
 			},
 			"coordinates": {
-				"left": 1240,
+				"left": 1640,
 				"top": 3498,
 				"width": 120,
 				"height": 167.33203125
@@ -32,7 +32,7 @@
 			"displayable_fields_count": 6,
 			"fields_ordering": 1
 		},
-		"BankTransfer": {
+		"BankDeposit": {
 			"color": {
 				"red": 255,
 				"green": 255,
@@ -40,7 +40,7 @@
 				"alpha": 0
 			},
 			"coordinates": {
-				"left": 1640,
+				"left": 1240,
 				"top": 3498,
 				"width": 120,
 				"height": 167.33203125

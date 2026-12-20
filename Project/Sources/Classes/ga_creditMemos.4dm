@@ -607,6 +607,8 @@ Function voidMemo($memo : cs:C1710.CreditMemoEntity)->$result : Object
 		If (Not:C34($save.success))
 			$res.success:=False:C215
 			$res.errors.push("The credit memo could not be saved: "+String:C10($save.statusText))
+		Else
+			cs:C1710.ga_customerTransactions.me.refreshMemo($memo.UUID)  // Sales / Received Transactions
 		End if
 	End if
 	If (Not:C34($res.success))
@@ -669,6 +671,7 @@ Function _writeApplications($memo : cs:C1710.CreditMemoEntity; $rows : Collectio
 	var $old : Object
 	var $invoice : cs:C1710.JobInvoiceEntity
 	var $rate : Real
+	var $invoiceUUID : Text
 
 	$out:=$result
 	$existing:=This:C1470.applicationsOf($memo.UUID)
@@ -701,6 +704,12 @@ Function _writeApplications($memo : cs:C1710.CreditMemoEntity; $rows : Collectio
 			$out.success:=False:C215
 			$out.errors.push("Invoice "+String:C10($row.invoiceNumber)+": the application could not be saved: "+String:C10($save.statusText))
 		End if
+	End for each
+	// the rows of Sales / Received Transactions: the memo, the invoices it is applied to, and
+	// those it no longer is
+	cs:C1710.ga_customerTransactions.me.refreshMemo($memo.UUID)
+	For each ($invoiceUUID; OB Keys:C1719($old))
+		cs:C1710.ga_customerTransactions.me.refreshInvoice($invoiceUUID)
 	End for each
 
 	// the customer PO of the source invoice gets $target back (what it already got is in

@@ -363,9 +363,12 @@ Function writePayment($payment : cs:C1710.CustomerPaymentEntity; $rows : Collect
 	var $existing : cs:C1710.CustomerPaymentLineSelection
 	var $applied : Real
 	var $save : Object
+	var $oldInvoices : Collection
+	var $invoiceUUID : Text
 
 	$result:=New object:C1471("success"; True:C214; "errors"; New collection:C1472)
 	$rows:=$rows || New collection:C1472
+	$oldInvoices:=New collection:C1472
 	If ($payment.UUID=Null:C1517) || ($payment.UUID="")
 		$payment.UUID:=Generate UUID:C1066
 	End if
@@ -393,6 +396,7 @@ Function writePayment($payment : cs:C1710.CustomerPaymentEntity; $rows : Collect
 
 	$existing:=ds:C1482.CustomerPaymentLine.query("UUID_CustomerPayment = :1"; $payment.UUID)
 	If ($existing.length>0)
+		$oldInvoices:=$existing.distinct("UUID_JobInvoice")
 		$existing.drop()
 	End if
 	For each ($row; $rows)
@@ -413,6 +417,14 @@ Function writePayment($payment : cs:C1710.CustomerPaymentEntity; $rows : Collect
 	End for each
 	If ($result.success)
 		$result:=This:C1470.postPayment($payment)
+	End if
+	If ($result.success)
+		// the rows of Sales / Received Transactions: the payment, its invoices, and the invoices
+		// it no longer pays
+		cs:C1710.ga_customerTransactions.me.refreshPayment($payment.UUID)
+		For each ($invoiceUUID; $oldInvoices)
+			cs:C1710.ga_customerTransactions.me.refreshInvoice($invoiceUUID)
+		End for each
 	End if
 
 	// (re)writes the entry of a saved payment from its lines. A legacy credit has no entry.
@@ -440,6 +452,8 @@ Function voidPayment($payment : cs:C1710.CustomerPaymentEntity)->$result : Objec
 		If (Not:C34($save.success))
 			$res.success:=False:C215
 			$res.errors.push("The payment could not be saved: "+String:C10($save.statusText))
+		Else
+			cs:C1710.ga_customerTransactions.me.refreshPayment($payment.UUID)  // Sales / Received Transactions
 		End if
 	End if
 	If (Not:C34($res.success))

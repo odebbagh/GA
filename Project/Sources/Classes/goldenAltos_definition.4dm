@@ -667,6 +667,10 @@ Function _entries_definition()
 	
 	This:C1470._push_entry($entry)
 	
+	// Accounting > Received Transactions: the open customer documents. Second entry on the rows of
+	// Sales Transactions (CustomerTransaction.entryDefinition, the first one)
+	This:C1470._push_entry(ds:C1482.CustomerTransaction.receivedEntry())
+	
 Function _profiles_definition()
 	$eQM:=ds:C1482.sfw_UserProfile.getAndCreateIfNotExist("qm"; "Quality Manager"; "autoCreation")
 	$eDC:=ds:C1482.sfw_UserProfile.getAndCreateIfNotExist("dc"; "Document Controller"; "autoCreation")

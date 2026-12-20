@@ -4,6 +4,9 @@
 // the amount (the balance due by default), records a payment dated today into Undeposited
 // funds, applied to this invoice, then opens it (Receive payment) to change anything there
 // (date, method, check number, other invoices of the customer...).
+// $invoiceUUID: the invoice, when called from another list (Sales / Received Transactions,
+// CustomerTransaction_receivePay); otherwise the invoice of the panel (Form.current_item).
+#DECLARE($invoiceUUID : Text)
 
 var $invoice : cs.JobInvoiceEntity
 var $payment : cs.CustomerPaymentEntity
@@ -21,7 +24,7 @@ If (Form.sfw.checkIsInModification())
 	cs.sfw_dialog.me.alert("Save or cancel the changes first.")
 	return
 End if
-$invoice:=ds.JobInvoice.get(Form.current_item.UUID)
+$invoice:=ds.JobInvoice.get(($invoiceUUID#"") ? $invoiceUUID : Form.current_item.UUID)
 If ($invoice=Null)
 	return
 End if
@@ -75,11 +78,19 @@ ds.validateTransaction()
 
 Form.current_item.reload()
 Form.current_clone:=Form.current_item.clone()
-If (Form.subForm#Null)
-	Form.subForm.previousItemUUID:=""
-	Form.subForm:=Form.subForm
+If ($invoiceUUID#"")
+	// another list: its row was rewritten by the payment (ga_customerTransactions)
+	If (Form.subForm#Null)
+		Form.subForm.previousItemUUID:=""
+		Form.subForm:=Form.subForm
+	End if
 Else
-	Form.previousItemUUID:=""
-	cs.panel_jobInvoice.me.formMethod()
+	If (Form.subForm#Null)
+		Form.subForm.previousItemUUID:=""
+		Form.subForm:=Form.subForm
+	Else
+		Form.previousItemUUID:=""
+		cs.panel_jobInvoice.me.formMethod()
+	End if
 End if
 Form.sfw.openInANewWindow($payment; "accounting"; "receivePayment")

@@ -44,10 +44,10 @@ fixes to `feature/accounting` without the QAAS test scaffolding.
 
 | Step | Item | Source | Status |
 |---|---|---|---|
-| 1e | **Received Transactions** (open items): every customer document still open (invoices, credit memos, debit memos) with its open balance; filters Type and Customer; paid items drop off | [mockup] [legacy] | ⬜ |
-| 1e | **Sales Transactions**: every customer document including payments, with a status (Open, Partially paid, Paid, Applied, Unapplied, Closed); action "Receive payment" | [mockup] | ⬜ |
-| 1e | **A/R aging** by due date (current, 1–30, 31–60, 61–90, 90+), itemized and summary, compared with the A/R account | [plan] [legacy] | ⬜ |
-| 1e | **Customer statements**: print / PDF per customer, and e-mail them with the open invoices attached ("Auto AR") | [plan] [legacy] | ⬜ |
+| 1e | **Received Transactions** (open items): every customer document still open (invoices, credit memos, debit memos) with its open balance; filters Type and Customer; paid items drop off | [mockup] [legacy] | ✅ Accounting > Receivables. Rows come from the summary table `CustomerTransaction` (no debit memos in the app yet). Type is offered as views (sfw filters cannot filter a text) |
+| 1e | **Sales Transactions**: every customer document including payments, with a status (Open, Partially paid, Paid, Applied, Unapplied, Closed); action "Receive payment" | [mockup] | ✅ Accounting > Sales Trans. "Receive payment..." on an open invoice runs the invoice's quick payment |
+| 1e | **A/R aging** by due date (current, 1–30, 31–60, 61–90, 90+), itemized and summary, compared with the A/R account | [plan] [legacy] | ✅ List action "Receivables aging report...": any date, print or Excel; the check lines show the known legacy gap on 1030-0 (decision #3) |
+| 1e | **Customer statements**: print / PDF per customer, and e-mail them with the open invoices attached ("Auto AR") | [plan] [legacy] | ✅ Legacy aging letter. "Customer statement..." (print, PDF, e-mail) and "E-mail statements to customers..." (customer by customer, Send / Skip). E-mail goes through ga_mail (Microsoft 365); not sent during testing |
 | 1e | **Credit check**: automatic hold when over the credit limit or the overdue limit; warn before shipping | [plan] [legacy] | ❓ warn or block |
 | 1g | Self-checks in `_demo_check`: A/R account = open invoices − open credits | [plan] | ⬜ |
 | 1h | **Receive payment, Credits grid**: apply credit memos inside the payment (received = invoices − credits). Replaces the "Apply credit (no money)" method | [mockup] | 🔧 |
