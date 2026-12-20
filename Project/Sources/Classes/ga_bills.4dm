@@ -629,6 +629,8 @@ Function checkVoid($bill : cs.BillEntity)->$errors : Collection
 			$errors.push("The "+$kind+" is already void.")
 		: ($bill.status#"Posted")
 			$errors.push("The "+$kind+" is not saved.")
+		: ($bill.isLegacy)
+			$errors.push("A bill imported from legacy is in the opening balance: correct it with a journal entry.")
 		: (Not(cs.ga_ledger.me.isOpen($bill.billDate)))
 			$errors.push("The "+$kind+" is dated "+String($bill.billDate)+", in a closed period (books closed up to "+String(cs.ga_ledger.me.closingDate())+").")
 		: (This.paidAmount($bill)>0)

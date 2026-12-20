@@ -61,9 +61,10 @@ Function billRow($bill : cs.BillEntity)->$row : Object
 			return
 	End case
 	$sign:=($bill.kind="Credit") ? -1 : 1
-	$total:=Round($bill.postedTotal; 2)
+	// a legacy bill shows what legacy billed; what it still owes is in its open balance
+	$total:=Round($bill.isLegacy ? $bill.billTotal : $bill.postedTotal; 2)
 	$row:=This._row(String($bill.billNum); $bill.billDate; $bill.dueDate; $bill.UUID_Supplier; $sign*$total)
-	$row.amountBeforeTax:=$sign*Round($bill.postedTotal-$bill.taxTotal; 2)
+	$row.amountBeforeTax:=$sign*Round($total-$bill.taxTotal; 2)
 	$row.reference:=$bill.supplierRef
 	If ($bill.buyingOrder#Null)
 		$row.reference:=$row.reference+(($row.reference="") ? "" : " / ")+"BO "+String($bill.buyingOrder.boNumber)

@@ -26,13 +26,15 @@
 //                             legacy payments - no journal entry                 Phase 1b
 //   _import_openCreditMemos   credit memo credits not applied yet (orphan CM
 //                             receivables), as legacy credit memos - no entry    Phase 1d
+//   _import_supplierTerms     suppliers' payment terms (discount, net days)      Phase 2
+//   _import_openPayables      the legacy bills still to pay, as legacy bills -
+//                             no journal entry (openingBalances openPayables)    Phase 2
 //   _import_assets            fixed assets with their legacy depreciation        Phase 3
 //   _fix_customerTransactions the rows of Sales / Received Transactions, from the
 //                             invoices, credit memos and payments just imported  Phase 1e
+//   _fix_supplierTransactions the rows of Expense Transactions / Payables, from
+//                             the bills just imported                            Phase 2
 //   _import_accountingCheck   the comparison with legacy's control totals
-// STILL TO COME, with their phase (the legacy files already hold their data):
-//   _import_openPayables      the legacy bills still to pay (openingBalances_export.json,
-//                             openPayables)                                      Phase 2
 //
 // USAGE
 //   _import_accounting                          every step
@@ -53,8 +55,11 @@ $steps.push({method: "_import_openingBalances"; needs: ["project:openingBalances
 $steps.push({method: "_import_openReceivables"; needs: ["project:openingBalances_export.json"]; args: $auto})
 $steps.push({method: "_import_customerCredits"; needs: ["project:customerCredits_export.json"]; args: $auto})
 $steps.push({method: "_import_openCreditMemos"; needs: ["project:creditMemoCredits_export.json"]; args: $auto})
+$steps.push({method: "_import_supplierTerms"; needs: ["project:supplierTerms_export.json"]; args: $auto})
+$steps.push({method: "_import_openPayables"; needs: ["project:openingBalances_export.json"]; args: $auto})
 $steps.push({method: "_import_assets"; needs: ["project:assets_export.json"]; args: $auto})
 $steps.push({method: "_fix_customerTransactions"; needs: []; args: {unattended: True; recordGap: True}})  // and the legacy A/R gap
+$steps.push({method: "_fix_supplierTransactions"; needs: []; args: $auto})
 $steps.push({method: "_import_accountingCheck"; needs: ["project:accounting_export_manifest.json"]; args: $auto})
 
 _import_runSteps("_import_accounting"; $steps; $from; "import_accounting.txt")

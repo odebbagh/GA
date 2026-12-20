@@ -51,6 +51,7 @@ local Function get paidAmount()->$amount : Real
 local Function get isEditable()->$editable : Boolean
 	Case of
 		: (This.status="Void")
+		: (This.isLegacy)  // a bill still owed in legacy on the start date (_import_openPayables)
 		: (This.billStmp=0)
 			$editable:=True
 		Else

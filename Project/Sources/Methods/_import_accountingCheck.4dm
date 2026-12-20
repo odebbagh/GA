@@ -17,6 +17,8 @@ var $credits : cs.CustomerPaymentSelection
 var $counter : cs.sfw_CounterEntity
 var $bankAccount : cs.GLAccountEntity
 var $memoCredits : cs.CreditMemoSelection
+var $bills : cs.BillSelection
+var $bill : cs.BillEntity
 var $ok : Boolean
 var $count : Integer
 var $value; $assetsSum; $liabilities; $equity : Real
@@ -69,6 +71,22 @@ $legacyOpen:=ds.JobInvoice.query("isLegacy = :1 AND moreData.legacyAR.periodEnd 
 $value:=Round($legacyOpen.extract("moreData.legacyAR.openBalance").sum(); 2)
 $ok:=$ok & _import_accountingCheckLine($lines; "Open legacy invoices"; $m.openInvoices.count; $legacyOpen.length; $legacyOpen.length=$m.openInvoices.count)
 $ok:=$ok & _import_accountingCheckLine($lines; "Their amount due"; $m.openInvoices.netDue; $value; Round($value-$m.openInvoices.netDue; 2)=0)
+
+// the open bills (_import_openPayables): every legacy line on a bill, the amount still owed
+If ($m.openBills#Null)
+	$bills:=ds.Bill.query("isLegacy = :1 AND moreData.legacyAP.periodEnd = :2 AND moreData.legacyAP.closedByImportAt = null"; True; String($m.periodEnd))
+	$count:=0
+	For each ($bill; $bills)
+		$count+=$bill.moreData.legacyAP.rows.length
+	End for each
+	$value:=Round($bills.sum("postedTotal"); 2)
+	$ok:=$ok & _import_accountingCheckLine($lines; "Open legacy bill lines"; $m.openBills.count; $count; $count=$m.openBills.count)
+	$ok:=$ok & _import_accountingCheckLine($lines; "Still owed on them"; $m.openBills.outstanding; $value; Round($value-$m.openBills.outstanding; 2)=0)
+End if
+If ($m.supplierTerms#Null)
+	$count:=ds.Supplier.query("UUID_PaymentTerm # :1 AND UUID_PaymentTerm # null"; "0"*32).length
+	$ok:=$ok & _import_accountingCheckLine($lines; "Suppliers with payment terms (at least)"; $m.supplierTerms.withTerms; $count; $count>=$m.supplierTerms.withTerms)
+End if
 
 // the customer credits not applied yet (legacy payments, _import_customerCredits)
 If ($m.customerCredits#Null)

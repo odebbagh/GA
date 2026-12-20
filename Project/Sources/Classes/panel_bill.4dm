@@ -97,6 +97,10 @@ Function updateTotals()
 	Form.blTax:=$totals.tax
 	Form.blTotal:=$totals.total
 	Form.blPaid:=($bill.status="Posted") ? cs.ga_bills.me.paidAmount($bill) : 0
+	If ($bill.isLegacy)
+		// paid in legacy before the start date (partial payments, vendor debit memos)
+		Form.blPaid:=Round(Form.blPaid+$bill.billTotal-$bill.postedTotal; 2)
+	End if
 	Form.blOpen:=Round(Form.blTotal-Form.blPaid; 2)
 	Form.blTerms:=$bill.termsText
 	OBJECT SET RGB COLORS(*; "bl_open"; Choose(Form.blOpen=0; 0x00007A00; 0x00B06000); Background color none)
@@ -115,6 +119,8 @@ Function updateTotals()
 		Case of
 			: ($bill.status="Void")
 				Form.blProblems:="This "+Lowercase(cs.ga_bills.me.kindText($bill))+" is void: it no longer counts."
+			: ($bill.isLegacy)
+				Form.blProblems:="A bill still owed in legacy on the start date (imported): read-only. Pay it with Pay this bill... (Actions)."
 			: ($bill.billStmp#0) && Not(cs.ga_ledger.me.isOpen($bill.billDate))
 				Form.blProblems:="Dated on or before the closing date ("+String(cs.ga_ledger.me.closingDate())+"): it is locked."
 			: ($bill.status="Posted") && ($bill.kind="Bill") && (Form.blOpen>0) && ($bill.dueDate#!00-00-00!) && ($bill.dueDate<Current date)
