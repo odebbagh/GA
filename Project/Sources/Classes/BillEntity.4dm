@@ -52,7 +52,7 @@ local Function get isEditable()->$editable : Boolean
 	Case of
 		: (This.status="Void")
 		: (This.isLegacy)  // a bill still owed in legacy on the start date (_import_openPayables)
-		: (This.billStmp=0)
+		: (This.billStmp=0) || (This.status="")  // not recorded yet: the panel checks it (a closed-period date is refused there)
 			$editable:=True
 		Else
 			$editable:=cs.ga_ledger.me.isOpen(This.billDate)

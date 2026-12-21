@@ -36,7 +36,7 @@ local Function get isEditable()->$editable : Boolean
 	Case of
 		: (This:C1470.status="Void")
 		: (This:C1470.isLegacy)
-		: (This:C1470.paymentStmp=0)
+		: (This:C1470.paymentStmp=0) || (This:C1470.status="")  // not recorded yet: the panel checks it (a closed-period date is refused there)
 			$editable:=True:C214
 		: (cs:C1710.ga_banking.me.depositLineOf(This:C1470)#Null:C1517)
 		Else

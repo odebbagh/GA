@@ -36,7 +36,7 @@ local Function get remainingAmount()->$amount : Real
 local Function get isEditable()->$editable : Boolean
 	Case of
 		: (This:C1470.status="Void")
-		: (This:C1470.dmStmp=0)
+		: (This:C1470.dmStmp=0) || (This:C1470.status="")  // not recorded yet: the panel checks it (a closed-period date is refused there)
 			$editable:=True:C214
 		Else
 			$editable:=cs:C1710.ga_ledger.me.isOpen(This:C1470.debitMemoDate)

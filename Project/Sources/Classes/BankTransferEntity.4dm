@@ -30,7 +30,7 @@ local Function get nameInWindowTitle()->$name : Text
 local Function get isEditable()->$editable : Boolean
 	Case of
 		: (This.status="Void")
-		: (This.transferStmp=0)
+		: (This.transferStmp=0) || (This.status="")  // not recorded yet: the panel checks it (a closed-period date is refused there)
 			$editable:=True
 		Else
 			$editable:=cs.ga_ledger.me.isOpen(This.transferDate)
