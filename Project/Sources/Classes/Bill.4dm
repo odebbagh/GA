@@ -67,7 +67,7 @@ Function _common($entry : cs.sfw_definitionEntry)
 	var $filter : cs.sfw_definitionFilter
 
 	$entry.setSearchField("attribute:billNum"; "tag:Number"; "popupDescription:the number")
-	$entry.setSearchField("attribute:supplierRef"; "tag:Ref"; "placeholder:supplierRef"; "popupDescription:the supplier's invoice or credit number")
+	$entry.setSearchField("attribute:supplierRef"; "tag:Ref"; "popupDescription:the supplier's invoice or credit number")
 	$entry.setSearchField("path:supplier.name"; "tag:Supplier"; "placeholder:supplierName"; "popupDescription:the supplier name")
 	$entry.setSearchField("path:buyingOrder.boNumber"; "tag:BO"; "placeholder:boNumber"; "popupDescription:the buy order")
 

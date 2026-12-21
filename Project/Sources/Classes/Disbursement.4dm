@@ -79,7 +79,7 @@ Function _common($entry : cs.sfw_definitionEntry; $addable : Boolean)
 	var $filter : cs.sfw_definitionFilter
 	$entry.setSearchField("attribute:number"; "tag:Number"; "popupDescription:the payment number")
 	$entry.setSearchField("attribute:checkNumber"; "tag:Check"; "popupDescription:the check number")
-	$entry.setSearchField("attribute:payeeName"; "tag:Payee"; "placeholder:payeeName"; "popupDescription:the name on the check")
+	$entry.setSearchField("attribute:payeeName"; "tag:Payee"; "popupDescription:the name on the check")
 	$entry.setSearchboxField("payeeName")
 	$entry.setSearchboxField("memo")
 
